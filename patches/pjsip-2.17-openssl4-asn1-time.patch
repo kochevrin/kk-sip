@@ -1,0 +1,23 @@
+ssl_sock_ossl: read ASN1_TIME through accessors
+
+OpenSSL 4 made ASN1_STRING (and so ASN1_TIME) opaque, and
+parse_ossl_asn1_time() no longer compiles: "invalid use of incomplete
+typedef 'ASN1_TIME'". ASN1_STRING_type(), ASN1_STRING_get0_data() and
+ASN1_STRING_length() exist since OpenSSL 1.1.0.
+
+--- a/pjlib/src/pj/ssl_sock_ossl.c	2026-12-08 16:08:59.696609458 +0200
++++ b/pjlib/src/pj/ssl_sock_ossl.c	2026-12-08 16:08:59.707044682 +0200
+@@ -2095,9 +2095,10 @@
+     pj_parsed_time pt;
+     int i;
+ 
+-    utc = tm->type == V_ASN1_UTCTIME;
+-    p = (char*)tm->data;
+-    len = tm->length;
++    /* Accessors instead of the struct: OpenSSL 4 made ASN1_STRING opaque. */
++    utc = ASN1_STRING_type(tm) == V_ASN1_UTCTIME;
++    p = (char*)ASN1_STRING_get0_data(tm);
++    len = ASN1_STRING_length(tm);
+     end = p + len - 1;
+ 
+     /* GMT */
