@@ -28,11 +28,17 @@ fi
 # Fixes we carry until they are upstream (patches/pjsip-<version>-*.patch).
 for p in "$ROOT"/patches/pjsip-"$PJSIP_VERSION"-*.patch; do
     [[ -e "$p" ]] || continue
-    if patch -d "$SRC" -p1 -R --dry-run --silent < "$p" >/dev/null 2>&1; then
+    # Decide by the forward dry run, with -f so patch never guesses the direction: macOS's
+    # BSD patch quietly treats an unapplied patch as "reversed" and the -R check passed there.
+    if patch -d "$SRC" -p1 -f --dry-run --silent < "$p" >/dev/null 2>&1; then
+        echo "Applying $(basename "$p")"
+        patch -d "$SRC" -p1 -f --silent < "$p"
+    elif patch -d "$SRC" -p1 -f -R --dry-run --silent < "$p" >/dev/null 2>&1; then
         continue # already applied
+    else
+        echo "$(basename "$p") does not apply to $SRC" >&2
+        exit 1
     fi
-    echo "Applying $(basename "$p")"
-    patch -d "$SRC" -p1 --silent < "$p"
 done
 
 cat > "$SRC/pjlib/include/pj/config_site.h" <<'EOF'
