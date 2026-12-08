@@ -593,9 +593,8 @@ void MainWindow::onIncoming(int callId)
     const CallView c = m_engine->call(callId);
     auto *dlg = new IncomingDialog(m_engine, callId, nameFor(c.number, c.name), c.number,
                                    accountTitle(c.accountId));
-    dlg->show();
+    dlg->show(); // not activated: see IncomingDialog
     dlg->raise();
-    dlg->activateWindow();
 }
 
 void MainWindow::onCallEnded(const CallView &c)

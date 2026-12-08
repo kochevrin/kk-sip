@@ -13,11 +13,14 @@
 
 IncomingDialog::IncomingDialog(SipEngine *engine, int callId, const QString &caller, const QString &number,
                                const QString &accountTitle, QWidget *parent)
-    : QWidget(parent, Qt::Window | Qt::WindowStaysOnTopHint)
+    // Never takes keyboard focus: people are often typing elsewhere when a call comes in, and a
+    // focused Answer button would pick the call up on the next space or Enter. Mouse only.
+    : QWidget(parent, Qt::Window | Qt::WindowStaysOnTopHint | Qt::WindowDoesNotAcceptFocus)
     , m_engine(engine)
     , m_callId(callId)
 {
     setAttribute(Qt::WA_DeleteOnClose);
+    setAttribute(Qt::WA_ShowWithoutActivating);
     setWindowTitle(tr("Incoming call"));
     setWindowIcon(Icons::app());
 
@@ -50,10 +53,11 @@ IncomingDialog::IncomingDialog(SipEngine *engine, int callId, const QString &cal
     reject->setMinimumHeight(36);
     answer->setObjectName(QStringLiteral("answerButton"));
     reject->setObjectName(QStringLiteral("hangupButton"));
+    answer->setFocusPolicy(Qt::NoFocus);
+    reject->setFocusPolicy(Qt::NoFocus);
     buttons->addWidget(answer);
     buttons->addWidget(reject);
     layout->addLayout(buttons);
-    answer->setDefault(true);
 
     connect(answer, &QPushButton::clicked, this, [this] {
         m_engine->answer(m_callId);
