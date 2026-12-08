@@ -130,6 +130,7 @@ private:
     void updateTones();
     void startRing();
     void startRingback();
+    void startBusy();
     void stopTones();
     void connectCallAudio(KkCall *call);
     void holdOthers(int exceptCallId);
@@ -152,7 +153,8 @@ private:
     QList<BlfTarget> m_blfTargets;
     std::unique_ptr<pj::ToneGenerator> m_tone;
     std::unique_ptr<pj::AudioMediaPlayer> m_ringPlayer;
-    enum class Tone { None, Ring, Ringback } m_toneState = Tone::None;
+    enum class Tone { None, Ring, Ringback, Busy } m_toneState = Tone::None;
+    quint64 m_busySerial = 0;
     QString m_ringtoneFile;
     bool m_dnd = false;
     bool m_started = false;

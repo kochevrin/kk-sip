@@ -125,6 +125,7 @@ public:
     {
         if (prm.finalNotify && int(prm.statusCode) / 100 == 2) {
             prm.cont = false;
+            hungUpLocally = true;
             pj::CallOpParam op(true);
             try { hangup(op); } catch (const pj::Error &) {}
         }
@@ -132,6 +133,7 @@ public:
 
     CallView view;
     bool mediaActive = false;
+    bool hungUpLocally = false; // we ended it (button, transfer), not the far end
 
 private:
     SipEngine *m_engine;
@@ -666,6 +668,10 @@ void SipEngine::onCallState(KkCall *call)
         const CallView finalView = v;
         m_calls.remove(id);
         updateTones();
+        // An outgoing call that died before anyone answered (busy, declined, unreachable) would
+        // otherwise just go quiet, and people keep waiting for the ringback that never comes.
+        if (!v.incoming && !v.answered && !call->hungUpLocally && m_toneState == Tone::None)
+            startBusy();
         emit callEnded(finalView);
         // pjsua2 wants the Call object gone after DISCONNECTED; not from inside its own callback.
         QTimer::singleShot(0, this, [call] { delete call; });
@@ -753,6 +759,7 @@ void SipEngine::hangup(int callId)
     KkCall *call = findCall(callId);
     if (!call)
         return;
+    call->hungUpLocally = true;
     pj::CallOpParam prm(true);
     if (call->view.state == CallView::Incoming) {
         prm.statusCode = PJSIP_SC_DECLINE;
@@ -852,8 +859,8 @@ void SipEngine::updateTones()
         if (c->view.state == CallView::Ringing && c->view.lastCode == 180 && !c->mediaActive)
             want = Tone::Ringback;
     }
-    if (want == m_toneState)
-        return;
+    if (want == m_toneState || (want == Tone::None && m_toneState == Tone::Busy))
+        return; // the busy signal stops on its own
     stopTones();
     if (want == Tone::Ring)
         startRing();
@@ -903,6 +910,31 @@ void SipEngine::startRingback()
         m_tone->startTransmit(m_ep->audDevManager().getPlaybackDevMedia());
     } catch (const pj::Error &e) {
         qWarning() << "ringback:" << fromStd(e.info());
+    }
+}
+
+void SipEngine::startBusy()
+{
+    // Three short beeps, 425 Hz 0.5 s on / 0.5 s off, played once.
+    try {
+        pj::ToneDescVector tones;
+        pj::ToneDesc t;
+        t.freq1 = 425;
+        t.freq2 = 0;
+        t.on_msec = 500;
+        t.off_msec = 500;
+        for (int i = 0; i < 3; ++i)
+            tones.push_back(t);
+        m_tone->play(tones, false);
+        m_tone->startTransmit(m_ep->audDevManager().getPlaybackDevMedia());
+        m_toneState = Tone::Busy;
+        const quint64 serial = ++m_busySerial;
+        QTimer::singleShot(3000, this, [this, serial] {
+            if (m_toneState == Tone::Busy && m_busySerial == serial)
+                stopTones();
+        });
+    } catch (const pj::Error &e) {
+        qWarning() << "busy:" << fromStd(e.info());
     }
 }
 
