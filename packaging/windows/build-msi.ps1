@@ -24,9 +24,11 @@ $admx = "$root\dist\kk-sip-$version-policy-templates.zip"
 Compress-Archive -Path "$root\packaging\windows\admx\*" -DestinationPath $admx -Force
 Write-Host "ADMX: $admx"
 
-# Released as it is; it never runs here, so at least make sure it parses.
-$passwords = "$root\packaging\windows\kk-sip-passwords.ps1"
-$errors = $null
-[Management.Automation.Language.Parser]::ParseFile($passwords, [ref]$null, [ref]$errors) | Out-Null
-if ($errors) { throw "kk-sip-passwords.ps1: $($errors[0])" }
-Copy-Item $passwords "$root\dist\kk-sip-passwords.ps1"
+# The administrator's scripts, released as they are (CI runs them in later steps).
+foreach ($name in 'kk-sip-passwords.ps1', 'kk-sip-install.ps1') {
+    $script = "$root\packaging\windows\$name"
+    $errors = $null
+    [Management.Automation.Language.Parser]::ParseFile($script, [ref]$null, [ref]$errors) | Out-Null
+    if ($errors) { throw "${name}: $($errors[0])" }
+    Copy-Item $script "$root\dist\$name"
+}

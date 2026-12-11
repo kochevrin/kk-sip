@@ -135,6 +135,25 @@ jobs:
         shell: pwsh
         run: packaging/windows/build-msi.ps1
 
+      # The administrator's install/update script, as it runs from Group Policy, but as the
+      # runner's administrator: installs the MSI, and a second run changes nothing.
+      - name: Install script
+        shell: pwsh
+        run: |
+          $log = "$env:ProgramData\kk-sip\update.log"
+          powershell -NoProfile -ExecutionPolicy Bypass -File packaging/windows/kk-sip-install.ps1 -Folder "$PWD\dist"
+          if ($LASTEXITCODE) { Get-Content $log; throw "exit code $LASTEXITCODE" }
+          Get-Content $log
+          $installed = Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* |
+            Where-Object DisplayName -eq 'kk-sip'
+          if (-not $installed) { throw 'kk-sip is not installed' }
+          "installed $($installed.DisplayVersion)"
+          if (-not (Test-Path "$env:ProgramData\kk-sip\busy")) { throw 'no busy folder' }
+          $lines = (Get-Content $log).Count
+          powershell -NoProfile -ExecutionPolicy Bypass -File packaging/windows/kk-sip-install.ps1 -Folder "$PWD\dist"
+          if ($LASTEXITCODE) { throw "second run: exit code $LASTEXITCODE" }
+          if ((Get-Content $log).Count -ne $lines) { Get-Content $log; throw 'the second run did something' }
+
       # The administrator's script for password files, on the runner's own account: the
       # file must come back over the share, and a login that does not exist gets none.
       - name: Password files

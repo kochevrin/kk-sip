@@ -205,7 +205,9 @@ its English, Ukrainian and Russian `.adml` files (they also live in
    Software installation → New → Package → `\\server\share\kk-sip-<version>-windows-x64.msi`
    → Assigned. It installs at the next boot. For a newer version, add its MSI to the same
    GPO; the MSI upgrades the old one in place. (SCCM, Intune and PDQ work with the same
-   MSI: `msiexec /i kk-sip-<version>-windows-x64.msi /qn`.)
+   MSI: `msiexec /i kk-sip-<version>-windows-x64.msi /qn`.) Software installation only
+   installs at boot; to install by user group and to upgrade without a reboot or a sign-out,
+   use [`kk-sip-install.ps1`](#updates) instead.
 3. **Settings.** In the same or another GPO: Computer Configuration (or User
    Configuration) → Policies → Administrative Templates → kk-sip:
    - *SIP account*: server, transport, and whatever else is common.
@@ -224,6 +226,37 @@ reg add HKLM\SOFTWARE\Policies\kk-sip /v CheckUpdates /t REG_DWORD /d 0 /f
 reg add HKLM\SOFTWARE\Policies\kk-sip\Account /v Server /d pbx.office.lan /f
 reg add HKLM\SOFTWARE\Policies\kk-sip\Account /v User /d %%USERNAME%% /f
 ```
+
+## Updates
+
+The release asset `kk-sip-install.ps1` installs kk-sip and keeps it up to date from a
+folder of MSIs: to roll out a new version, copy its MSI into the folder. Run it as SYSTEM
+over and over, for example from a Group Policy Preferences immediate task, which runs at
+logon and at every policy refresh (about every 90 minutes). It does nothing while kk-sip is
+up to date. When a newer MSI is there:
+
+- If someone on the computer is on a call in kk-sip, it waits for its next run.
+- Otherwise it closes kk-sip, installs the MSI and starts kk-sip again, minimized, for
+  everyone it closed it for. After a first install it also starts kk-sip for the signed-in
+  users kk-sip's policy is set for, so nobody waits for their next logon.
+
+kk-sip 0.4.1 and later mark a call with a file named after the user in
+`%ProgramData%\kk-sip\busy`, a folder the script creates. Older versions don't, so the
+upgrade from them can close a call: copy that first MSI after hours. The script logs to
+`%ProgramData%\kk-sip\update.log`.
+
+Set it up in a GPO, User Configuration (so it can be filtered by a user group, like the
+settings) or Computer Configuration:
+
+1. Copy `kk-sip-install.ps1` and the MSI into a folder that computers can read, such as
+   `\\<domain>\NETLOGON\kk-sip`.
+2. Preferences → Control Panel Settings → Scheduled Tasks → New → Immediate Task (at least
+   Windows 7). On *General*: user `NT AUTHORITY\System`, "Run whether user is logged on or
+   not", "Run with highest privileges". On *Actions*: program `powershell.exe`, arguments
+   `-NoProfile -ExecutionPolicy Bypass -File \\<domain>\NETLOGON\kk-sip\kk-sip-install.ps1 -Folder \\<domain>\NETLOGON\kk-sip`.
+   Add `-FirewallRemote <PBX address>` to let the PBX through Windows Firewall up front, so
+   Windows never asks the user and a "Cancel" never turns into a rule that blocks calls.
+3. Turn *Check GitHub for new versions* off in the same GPO.
 
 ## Ansible
 
