@@ -67,6 +67,8 @@ public:
     bool trayHintShown = false; // told once that closing the window keeps kk-sip in the tray
     int sipPort = 0;        // 0 = random local port
     bool autostart = false; // only from the policy: whether it starts kk-sip at logon
+    QString contactsFile;   // only from the policy: the shared phone book (core/PhoneBook.h)
+    bool microsipContactsImported = false; // MicroSIP's own contacts were taken over once
 
     QByteArray windowGeometry;
 

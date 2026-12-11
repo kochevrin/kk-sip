@@ -7,6 +7,7 @@
   <resources>
     <stringTable>
       <string id="SUPPORTED_KkSip_0_3">kk-sip 0.3.0 or later</string>
+      <string id="SUPPORTED_KkSip_0_4">kk-sip 0.4.0 or later</string>
       <string id="KkSip">kk-sip</string>
 
       <string id="Account">SIP account</string>
@@ -70,6 +71,17 @@ If you do not configure this policy, the user sets codecs in Settings → Codecs
       <string id="SipPort_Help">The local UDP/TCP port kk-sip uses for SIP. 0 means a random free port, which is the default.
 
 A fixed port helps with firewall rules, but on a terminal server only the first user's kk-sip gets it: do not set a fixed port there.</string>
+
+      <string id="ContactsFile">Shared phone book</string>
+      <string id="ContactsFile_Help">Gives every user the same phone book, for example the department's extensions. The file is a MicroSIP Contacts.xml or a CSV file with "name,number" per line; a third column of 1 turns on the busy lamp, as presence="1" does in Contacts.xml. Put it where every user can read it, for example \\domain\NETLOGON\kk-sip\contacts.xml: a phone book holds no secrets.
+
+kk-sip reads the file at every start and keeps a copy for times when the file server is out of reach, so a changed file reaches everyone at their next start. The shared contacts are marked "shared" and cannot be edited or deleted. Users keep adding contacts of their own; a contact of their own with the same number takes the place of the shared one.
+
+At its first start on a computer with MicroSIP, kk-sip also takes over the user's own MicroSIP contacts once, except numbers that are already in the shared phone book.
+
+The path may contain environment variables such as %USERNAME% and %AD:attribute% values, as in the account policy.
+
+If the policy is disabled or not configured, there is no shared phone book.</string>
     </stringTable>
 
     <presentationTable>
@@ -104,6 +116,9 @@ A fixed port helps with firewall rules, but on a terminal server only the first 
       </presentation>
       <presentation id="SipPort">
         <decimalTextBox refId="SipPort" defaultValue="0">Port (0 = random):</decimalTextBox>
+      </presentation>
+      <presentation id="ContactsFile">
+        <textBox refId="ContactsFile"><label>Phone book file:</label></textBox>
       </presentation>
     </presentationTable>
   </resources>

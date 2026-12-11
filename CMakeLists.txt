@@ -34,6 +34,8 @@ add_library(kk-sip-core OBJECT
     src/core/SipUri.h src/core/SipUri.cpp
     src/core/SingleInstance.h src/core/SingleInstance.cpp
     src/core/MicrosipImport.h src/core/MicrosipImport.cpp
+    src/core/PhoneBook.h src/core/PhoneBook.cpp
+    src/core/RemoteFile.h src/core/RemoteFile.cpp
     src/core/Autostart.h src/core/Autostart.cpp
     src/core/WindowPlacement.h src/core/WindowPlacement.cpp
     src/sip/SipEngine.h src/sip/SipEngine.cpp

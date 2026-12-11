@@ -2,15 +2,14 @@
 
 #include "core/Directory.h"
 #include "core/Policy.h"
+#include "core/RemoteFile.h"
 
 #include <QDir>
 #include <QFile>
 #include <QHash>
 #include <QRegularExpression>
-#include <QSemaphore>
 #include <QSettings>
 #include <QStandardPaths>
-#include <QThread>
 #include <QUuid>
 #include <algorithm>
 #include <optional>
@@ -103,51 +102,25 @@ static QString passwordFromStore(const QString &stored)
     return {}; // encrypted under another account or on another computer: asked again
 }
 
-// Reads the first line of a password file; outlives the wait when the file server hangs.
-// A QThread of its own: std::future (also behind QThread::create) and std::shared_ptr
-// clash with the libstdc++ DLL in the MinGW build.
-namespace {
-class PasswordFileReader : public QThread {
-public:
-    explicit PasswordFileReader(const QString &path) : m_path(path) {}
-    QSemaphore done;
-    std::optional<QString> line; // only read after `done`
-
-private:
-    void run() override
-    {
-        QFile file(m_path);
-        if (file.open(QIODevice::ReadOnly)) {
-            QString text = QString::fromUtf8(file.read(4096)).section(QLatin1Char('\n'), 0, 0);
-            if (text.startsWith(QChar(0xfeff))) // Notepad's byte order mark
-                text.remove(0, 1);
-            if (text.endsWith(QLatin1Char('\r')))
-                text.chop(1);
-            if (!text.isEmpty())
-                line = text;
-        }
-        done.release();
-    }
-    const QString m_path;
-};
-} // namespace
-
 // The first line of the administrator's password file (an account's PasswordFile), or
-// std::nullopt when it cannot be read: no such file, no access, no file server in reach.
-// Opening a file on a server out of reach can hang for half a minute, so the read gets
-// 3 seconds. Settings are loaded more than once at start; the file is read once.
+// std::nullopt when it cannot be read. Settings are loaded more than once at start; the
+// file is read once.
 static std::optional<QString> readPasswordFile(const QString &path)
 {
     static QHash<QString, std::optional<QString>> read;
     const bool remember = !QStandardPaths::isTestModeEnabled(); // tests change the file between loads
     if (remember && read.contains(path))
         return read.value(path);
-    auto *reader = new PasswordFileReader(path);
-    QObject::connect(reader, &QThread::finished, reader, &QObject::deleteLater);
-    reader->start();
     std::optional<QString> line;
-    if (reader->done.tryAcquire(1, 3000))
-        line = reader->line; // still there: its deleteLater() waits for the event loop
+    if (const std::optional<QByteArray> data = RemoteFile::read(path, 4096)) {
+        QString text = QString::fromUtf8(*data).section(QLatin1Char('\n'), 0, 0);
+        if (text.startsWith(QChar(0xfeff))) // Notepad's byte order mark
+            text.remove(0, 1);
+        if (text.endsWith(QLatin1Char('\r')))
+            text.chop(1);
+        if (!text.isEmpty())
+            line = text;
+    }
     if (remember)
         read.insert(path, line);
     return line;
@@ -268,6 +241,7 @@ void Settings::load()
     wideView = ini.value("wideView", false).toBool();
     checkUpdates = ini.value("checkUpdates", true).toBool();
     trayHintShown = ini.value("trayHintShown", false).toBool();
+    microsipContactsImported = ini.value("microsipContactsImported", false).toBool();
     sipPort = ini.value("sipPort", 0).toInt();
     windowGeometry = ini.value("geometry").toByteArray();
     codecs.clear();
@@ -361,6 +335,10 @@ void Settings::load()
     else if (const std::optional<QVariantMap> fresh = Directory::userAttributes(directoryNames))
         m_directory = *fresh;
 
+    contactsFile.clear();
+    if (const QVariant v = Policy::value(policy, QStringLiteral("contactsFile")); v.isValid())
+        contactsFile = Policy::string(v, m_directory);
+
     pendingCredentials.clear();
     const QList<AccountConfig> managed = managedAccounts(policy, m_directory, saved, &pendingCredentials);
     accounts.clear();
@@ -402,6 +380,7 @@ void Settings::save() const
         ini.setValue("wideView", wideView);
         ini.setValue("checkUpdates", checkUpdates);
         ini.setValue("trayHintShown", trayHintShown);
+        ini.setValue("microsipContactsImported", microsipContactsImported);
         ini.setValue("sipPort", sipPort);
         ini.setValue("geometry", windowGeometry);
         QStringList codecList;

@@ -4,10 +4,13 @@
 
 #include <QDebug>
 #include <QDir>
+#include <QSet>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QVariant>
+
+#include <algorithm>
 
 Database::Database(QObject *parent)
     : QObject(parent)
@@ -126,6 +129,38 @@ void Database::clearHistory()
 
 QList<Contact> Database::contacts() const
 {
+    QList<Contact> out = ownContacts();
+    if (m_shared.isEmpty())
+        return out;
+    QSet<QString> own;
+    for (const Contact &c : std::as_const(out))
+        own.insert(c.number);
+    for (const Contact &c : m_shared)
+        if (!own.contains(c.number))
+            out.append(c);
+    std::stable_sort(out.begin(), out.end(), [](const Contact &a, const Contact &b) {
+        return a.name.compare(b.name, Qt::CaseInsensitive) < 0;
+    });
+    return out;
+}
+
+void Database::setSharedContacts(const QList<Contact> &shared)
+{
+    m_shared.clear();
+    qint64 id = 0;
+    for (Contact c : shared) {
+        c.id = --id; // negative: never a row of the contacts table
+        c.shared = true;
+        c.blfAccount.clear();
+        if (c.name.isEmpty())
+            c.name = c.number;
+        m_shared.append(c);
+    }
+    emit contactsChanged();
+}
+
+QList<Contact> Database::ownContacts() const
+{
     QList<Contact> out;
     QSqlQuery q(QStringLiteral("SELECT id, name, number, blf, blf_account FROM contacts ORDER BY name COLLATE NOCASE"));
     while (q.next())
@@ -136,6 +171,8 @@ QList<Contact> Database::contacts() const
 
 qint64 Database::saveContact(const Contact &c)
 {
+    if (c.id < 0 || c.shared)
+        return c.id;
     QSqlQuery q;
     qint64 id = c.id;
     if (id == 0) {
@@ -163,6 +200,8 @@ qint64 Database::saveContact(const Contact &c)
 
 void Database::removeContact(qint64 id)
 {
+    if (id < 0)
+        return;
     QSqlQuery q;
     q.prepare(QStringLiteral("DELETE FROM contacts WHERE id = ?"));
     q.addBindValue(id);
@@ -178,5 +217,10 @@ QString Database::nameForNumber(const QString &number) const
     q.prepare(QStringLiteral("SELECT name FROM contacts WHERE number = ? LIMIT 1"));
     q.addBindValue(number);
     q.exec();
-    return q.next() ? q.value(0).toString() : QString();
+    if (q.next())
+        return q.value(0).toString();
+    for (const Contact &c : m_shared)
+        if (c.number == number)
+            return c.name;
+    return {};
 }

@@ -1,6 +1,7 @@
 #include "core/Autostart.h"
 #include "core/WindowPlacement.h"
 #include "core/Database.h"
+#include "core/PhoneBook.h"
 #include "core/MicrosipImport.h"
 #include "core/Settings.h"
 #include "core/SingleInstance.h"
@@ -235,6 +236,8 @@ int main(int argc, char *argv[])
                               QCoreApplication::translate("main", "Cannot open database: %1").arg(error));
         return 1;
     }
+    db.setSharedContacts(PhoneBook::loadShared(settings.contactsFile));
+    PhoneBook::importMicrosipOnce(&db);
 
     SipEngine engine;
     if (!engine.start(&error)) {

@@ -44,6 +44,7 @@ Booleans accept `1`/`0` and `true`/`false` (a REG_DWORD 1/0 in the registry).
 | `Language` | string | `system`, `en`, `uk` or `ru` |
 | `Codecs` | string | Codecs to offer, in order of preference, separated by commas: `opus, G722, PCMA, PCMU`. A name covers every variant (`speex` = speex/8000, /16000 and /32000; `speex/16000` only that one). Codecs not listed are switched off |
 | `SipPort` | int | Local SIP port, `0` = random. A fixed port breaks a second user on the same machine (terminal servers) |
+| `ContactsFile` | string | Shared phone book everyone sees, such as `\\<domain>\NETLOGON\kk-sip\contacts.xml`. See [Shared phone book](#shared-phone-book). kk-sip 0.4.0 or later |
 
 ### Accounts
 
@@ -92,6 +93,7 @@ The Android app reads the same keys as managed configurations, with these differ
   may carry an optional string `Group` (`Account`, `Account2`, `AccountQueue`); without it
   the first bundle is `Account`, the second `Account2` and so on. The group gives the
   account the same internal id (`policy-` + group in lower case) on every platform.
+- `ContactsFile` is ignored for now.
 - `Autostart`, `CloseToTray`, `SipPort` and `RegExpiry` are ignored: there is no tray,
   the port is always random, and a phone renews its registration on its own schedule
   (every 10 minutes, waking up for it) so it keeps receiving calls while it sleeps.
@@ -101,6 +103,30 @@ The Android app reads the same keys as managed configurations, with these differ
   (this part is done). Imported values become the user's own settings, not locked ones,
   and an account may carry `Enabled=false` to arrive switched off.
   `android/scripts/export-accounts.py` writes both from a desktop's own settings.
+
+## Shared phone book
+
+`ContactsFile` gives every user the same contacts, for example a department's
+extensions, while each user keeps their own.
+
+- **Format.** MicroSIP's `Contacts.xml` as it is, or a CSV file with `name,number` per
+  line (comma or semicolon, UTF-8), the format of the Contacts tab's export. A third
+  CSV column of `1` turns on the busy lamp for that contact, like `presence="1"` in
+  `Contacts.xml`.
+- **Where.** Any path every user can read. A phone book holds no secrets, so NETLOGON
+  is a good place: `\\<domain>\NETLOGON\kk-sip\contacts.xml`.
+- **When.** kk-sip reads the file at every start (3 seconds at most to reach it) and
+  keeps a copy in the user's data folder, so a laptop away from the office still has
+  the book. A changed file reaches everyone at their next start. Without the policy the
+  shared contacts disappear.
+- **For the user.** Shared contacts appear in the Contacts tab marked *shared*, take
+  part in name lookup and busy lamps, and cannot be edited or deleted. Users add, edit
+  and delete their own contacts as before; a contact of their own with the same number
+  takes the place of the shared one. CSV export writes only their own.
+- **Coming from MicroSIP.** At its first start, on Windows, kk-sip takes over the
+  user's own MicroSIP contacts once, from `%LOCALAPPDATA%\MicroSIP\Contacts.xml` and
+  `%APPDATA%\MicroSIP\Contacts.xml`, except numbers already in the shared book or in
+  the user's contacts.
 
 ## Passwords
 

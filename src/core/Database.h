@@ -24,9 +24,12 @@ struct Contact {
     QString number;
     bool blf = false;   // watch the busy lamp of this number
     QString blfAccount; // account to subscribe through; empty = the selected account
+    bool shared = false; // from the administrator's phone book: read-only, negative id
 };
 
 // SQLite store for call history and the phone book (~/.local/share/kk-sip/kk-sip.db).
+// The shared phone book (core/PhoneBook.h) is kept in memory next to the user's own
+// contacts, never in the database, so a changed file replaces it cleanly.
 class Database : public QObject {
     Q_OBJECT
 public:
@@ -40,12 +43,19 @@ public:
     void removeHistory(const QList<qint64> &ids);
     void clearHistory();
 
+    // The user's own contacts and the shared ones, by name. A shared contact whose number
+    // the user has a contact for is left out: the user's own wins.
     QList<Contact> contacts() const;
-    qint64 saveContact(const Contact &c); // insert when id == 0
+    QList<Contact> ownContacts() const;
+    void setSharedContacts(const QList<Contact> &shared);
+    qint64 saveContact(const Contact &c); // insert when id == 0; shared contacts are read-only
     void removeContact(qint64 id);
     QString nameForNumber(const QString &number) const;
 
 signals:
     void historyChanged();
     void contactsChanged();
+
+private:
+    QList<Contact> m_shared;
 };

@@ -17,6 +17,9 @@ CheckUpdates=false
 Codecs="opus, G722, PCMA, PCMU"
 ; Local SIP port, 0 = random.
 ;SipPort=0
+; Shared phone book for everyone: MicroSIP Contacts.xml or CSV (name,number[,blf]).
+; Read at every start, a copy kept for offline starts; read-only for users.
+;ContactsFile=/mnt/office/kk-sip/contacts.xml
 
 ; Every [Account...] section is an account; Server is required. Fields left out
 ; (here: Password, DisplayName) are filled in by the user at the first start.

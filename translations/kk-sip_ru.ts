@@ -279,159 +279,169 @@
 <context>
     <name>ContactsTab</name>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="97"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="98"/>
         <source>Search</source>
         <translation>Поиск</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="103"/>
         <location filename="../src/ui/ContactsTab.cpp" line="104"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="105"/>
         <source>Add contact</source>
         <translation>Добавить контакт</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="110"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="111"/>
         <source>Import, export, busy lamps</source>
         <translation>Импорт, экспорт, лампы занятости</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="114"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="115"/>
         <source>Import (CSV or MicroSIP Contacts.xml)…</source>
         <translation>Импорт (CSV или Contacts.xml из MicroSIP)…</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="116"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="117"/>
         <source>Export to CSV…</source>
         <translation>Экспорт в CSV…</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="119"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="120"/>
         <source>Busy lamps for all internal numbers</source>
         <translation>Лампочки занятости для всех внутренних номеров</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="120"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="121"/>
         <source>Turn all busy lamps off</source>
         <translation>Выключить все лампочки занятости</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="166"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="167"/>
         <source>free</source>
         <translation>свободен</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="168"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="169"/>
         <source>ringing</source>
         <translation>звонит</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="168"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="169"/>
         <source>ringing: %1</source>
         <translation>звонит: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="170"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="171"/>
         <source>on a call</source>
         <translation>разговаривает</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="170"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="171"/>
         <source>on a call with %1</source>
         <translation>разговаривает с %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="174"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="175"/>
         <source>status unknown</source>
         <translation>статус неизвестен</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="247"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="181"/>
+        <source>From the shared phone book. Ask your administrator to change it.</source>
+        <translation>Из общей телефонной книги: изменить контакт может только администратор.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ContactsTab.cpp" line="233"/>
+        <source>shared</source>
+        <translation>общий</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ContactsTab.cpp" line="253"/>
         <source>Busy lamps</source>
         <translation>Лампочки занятости</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="247"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="253"/>
         <source>No internal numbers (2–5 digits) without a lamp.</source>
         <translation>Нет внутренних номеров (2–5 цифр) без лампочки.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="274"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="280"/>
         <source>Call</source>
         <translation>Позвонить</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="279"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="285"/>
         <source>Pick up the call (%1)</source>
         <translation>Перехватить вызов (%1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="282"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="289"/>
         <source>Busy lamp (BLF)</source>
         <translation>Лампочка занятости (BLF)</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="289"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="296"/>
         <source>Edit…</source>
         <translation>Изменить…</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="291"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="299"/>
         <source>Copy number</source>
         <translation>Копировать номер</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="294"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="303"/>
         <source>Delete</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="295"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="304"/>
         <source>Delete contact</source>
         <translation>Удалить контакт</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="295"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="304"/>
         <source>Delete %1?</source>
         <translation>Удалить %1?</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="300"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="310"/>
         <source>Add contact…</source>
         <translation>Добавить контакт…</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="339"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="318"/>
         <source>Import contacts</source>
         <translation>Импорт контактов</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="340"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="319"/>
         <source>Contacts (*.csv *.xml);;All files (*)</source>
         <translation>Контакты (*.csv *.xml);;Все файлы (*)</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="345"/>
-        <location filename="../src/ui/ContactsTab.cpp" line="367"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="324"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="336"/>
         <source>Import</source>
         <translation>Импорт</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="367"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="336"/>
         <source>Imported %1 of %2 contacts.</source>
         <translation>Импортировано контактов: %1 из %2.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="372"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="341"/>
         <source>Export contacts</source>
         <translation>Экспорт контактов</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="373"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="342"/>
         <source>CSV (*.csv)</source>
         <translation>CSV (*.csv)</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="378"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="347"/>
         <source>Export</source>
         <translation>Экспорт</translation>
     </message>
@@ -560,27 +570,27 @@
 <context>
     <name>IncomingDialog</name>
     <message>
-        <location filename="../src/ui/IncomingDialog.cpp" line="21"/>
+        <location filename="../src/ui/IncomingDialog.cpp" line="24"/>
         <source>Incoming call</source>
         <translation>Входящий вызов</translation>
     </message>
     <message>
-        <location filename="../src/ui/IncomingDialog.cpp" line="40"/>
+        <location filename="../src/ui/IncomingDialog.cpp" line="43"/>
         <source>to %1</source>
         <translation>на %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/IncomingDialog.cpp" line="47"/>
+        <location filename="../src/ui/IncomingDialog.cpp" line="50"/>
         <source>Answer</source>
         <translation>Ответить</translation>
     </message>
     <message>
-        <location filename="../src/ui/IncomingDialog.cpp" line="48"/>
+        <location filename="../src/ui/IncomingDialog.cpp" line="51"/>
         <source>Reject</source>
         <translation>Отклонить</translation>
     </message>
     <message>
-        <location filename="../src/ui/IncomingDialog.cpp" line="80"/>
+        <location filename="../src/ui/IncomingDialog.cpp" line="84"/>
         <source>Copy number</source>
         <translation>Копировать номер</translation>
     </message>
@@ -599,7 +609,7 @@
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="99"/>
         <location filename="../src/ui/MainWindow.cpp" line="469"/>
-        <location filename="../src/ui/MainWindow.cpp" line="750"/>
+        <location filename="../src/ui/MainWindow.cpp" line="749"/>
         <source>Do not disturb</source>
         <translation>Не беспокоить</translation>
     </message>
@@ -620,8 +630,8 @@
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="122"/>
-        <location filename="../src/ui/MainWindow.cpp" line="720"/>
-        <location filename="../src/ui/MainWindow.cpp" line="806"/>
+        <location filename="../src/ui/MainWindow.cpp" line="719"/>
+        <location filename="../src/ui/MainWindow.cpp" line="805"/>
         <source>Quit</source>
         <translation>Выход</translation>
     </message>
@@ -695,12 +705,12 @@
         <translation>Звонок не удался: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="623"/>
+        <location filename="../src/ui/MainWindow.cpp" line="622"/>
         <source>Missed call</source>
         <translation>Пропущенный вызов</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="627"/>
+        <location filename="../src/ui/MainWindow.cpp" line="626"/>
         <source>Call failed: %1 %2</source>
         <translation>Звонок не удался: %1 %2</translation>
     </message>
@@ -735,69 +745,69 @@
         <translation>Нет имени пользователя: нажмите «Позвонить», чтобы ввести</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="667"/>
+        <location filename="../src/ui/MainWindow.cpp" line="666"/>
         <source>Update %1</source>
         <translation>Обновить до %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="668"/>
+        <location filename="../src/ui/MainWindow.cpp" line="667"/>
         <source>kk-sip %1 is out (you have %2). Open the download page.</source>
         <translation>Вышла kk-sip %1 (у вас %2). Открыть страницу загрузки.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="672"/>
+        <location filename="../src/ui/MainWindow.cpp" line="671"/>
         <source>kk-sip update</source>
         <translation>Обновление kk-sip</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="672"/>
+        <location filename="../src/ui/MainWindow.cpp" line="671"/>
         <source>Version %1 is available.</source>
         <translation>Доступна версия %1.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="675"/>
-        <location filename="../src/ui/MainWindow.cpp" line="684"/>
-        <location filename="../src/ui/MainWindow.cpp" line="689"/>
+        <location filename="../src/ui/MainWindow.cpp" line="674"/>
+        <location filename="../src/ui/MainWindow.cpp" line="683"/>
+        <location filename="../src/ui/MainWindow.cpp" line="688"/>
         <source>Updates</source>
         <translation>Обновления</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="676"/>
+        <location filename="../src/ui/MainWindow.cpp" line="675"/>
         <source>kk-sip %1 is available (you have %2). Open the download page?</source>
         <translation>Доступна kk-sip %1 (у вас %2). Открыть страницу загрузки?</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="685"/>
+        <location filename="../src/ui/MainWindow.cpp" line="684"/>
         <source>You have the latest version, %1.</source>
         <translation>У вас последняя версия, %1.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="689"/>
+        <location filename="../src/ui/MainWindow.cpp" line="688"/>
         <source>Could not check for updates: %1</source>
         <translation>Не удалось проверить обновления: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="717"/>
+        <location filename="../src/ui/MainWindow.cpp" line="716"/>
         <source>Show</source>
         <translation>Показать</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="748"/>
+        <location filename="../src/ui/MainWindow.cpp" line="747"/>
         <source>Online: %1 of %2</source>
         <translation>В сети: %1 из %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="752"/>
+        <location filename="../src/ui/MainWindow.cpp" line="751"/>
         <source>Missed calls: %1</source>
         <translation>Пропущенных: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="789"/>
+        <location filename="../src/ui/MainWindow.cpp" line="788"/>
         <source>kk-sip keeps running in the tray and takes calls. To exit, use Quit in the tray icon&apos;s menu.</source>
         <translation>kk-sip продолжает работать в трее и принимать звонки. Чтобы выйти, выберите «Выход» в меню значка в трее.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="806"/>
+        <location filename="../src/ui/MainWindow.cpp" line="805"/>
         <source>There are active calls. Hang up and quit?</source>
         <translation>Есть активные звонки. Завершить их и выйти?</translation>
     </message>
@@ -825,42 +835,42 @@
         <translation>Регистрация…</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="37"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="38"/>
         <source>Edit contact</source>
         <translation>Изменить контакт</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="37"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="38"/>
         <source>New contact</source>
         <translation>Новый контакт</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="41"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="42"/>
         <source>Name:</source>
         <translation>Имя:</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="42"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="43"/>
         <source>Number:</source>
         <translation>Номер:</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="43"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="44"/>
         <source>Show busy lamp (BLF)</source>
         <translation>Показывать занятость (BLF)</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="44"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="45"/>
         <source>Green: free, orange: ringing, red: on a call. Works for extensions on your PBX.</source>
         <translation>Зелёный — свободен, оранжевый — звонит, красный — разговаривает. Работает для внутренних номеров вашей АТС.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="47"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="48"/>
         <source>Selected account</source>
         <translation>Выбранный аккаунт</translation>
     </message>
     <message>
-        <location filename="../src/ui/ContactsTab.cpp" line="52"/>
+        <location filename="../src/ui/ContactsTab.cpp" line="53"/>
         <source>Watch via:</source>
         <translation>Следить через:</translation>
     </message>
@@ -1146,32 +1156,32 @@
 <context>
     <name>SipEngine</name>
     <message>
-        <location filename="../src/sip/SipEngine.cpp" line="382"/>
+        <location filename="../src/sip/SipEngine.cpp" line="384"/>
         <source>Disabled</source>
         <translation>Отключён</translation>
     </message>
     <message>
-        <location filename="../src/sip/SipEngine.cpp" line="353"/>
+        <location filename="../src/sip/SipEngine.cpp" line="355"/>
         <source>Registering…</source>
         <translation>Регистрация…</translation>
     </message>
     <message>
-        <location filename="../src/sip/SipEngine.cpp" line="346"/>
+        <location filename="../src/sip/SipEngine.cpp" line="348"/>
         <source>Too many enabled accounts (limit %1)</source>
         <translation>Слишком много включённых аккаунтов (максимум %1)</translation>
     </message>
     <message>
-        <location filename="../src/sip/SipEngine.cpp" line="383"/>
+        <location filename="../src/sip/SipEngine.cpp" line="385"/>
         <source>Not configured</source>
         <translation>Не настроен</translation>
     </message>
     <message>
-        <location filename="../src/sip/SipEngine.cpp" line="546"/>
+        <location filename="../src/sip/SipEngine.cpp" line="548"/>
         <source>No account selected</source>
         <translation>Аккаунт не выбран</translation>
     </message>
     <message>
-        <location filename="../src/sip/SipEngine.cpp" line="552"/>
+        <location filename="../src/sip/SipEngine.cpp" line="554"/>
         <source>Nothing to call</source>
         <translation>Некуда звонить</translation>
     </message>
@@ -1187,57 +1197,57 @@
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="82"/>
+        <location filename="../src/main.cpp" line="83"/>
         <source>Quit kk-sip first, then run the import again.</source>
         <translation>Сначала закройте kk-sip, затем повторите импорт.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="103"/>
+        <location filename="../src/main.cpp" line="104"/>
         <source>Accounts: %1 found, %2 added (disabled until you enter passwords).</source>
         <translation>Аккаунты: найдено %1, добавлено %2 (выключены, пока не введены пароли).</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="107"/>
+        <location filename="../src/main.cpp" line="108"/>
         <source>microsip.ini not found in %1</source>
         <translation>microsip.ini не найден в %1</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="115"/>
+        <location filename="../src/main.cpp" line="116"/>
         <source>Contacts: %1 found, %2 added.</source>
         <translation>Контакты: найдено %1, добавлено %2.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="118"/>
+        <location filename="../src/main.cpp" line="119"/>
         <source>Contacts.xml not found in %1</source>
         <translation>Contacts.xml не найден в %1</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="194"/>
+        <location filename="../src/main.cpp" line="195"/>
         <source>Minimal SIP softphone</source>
         <translation>Минималистичный SIP-телефон</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="198"/>
+        <location filename="../src/main.cpp" line="199"/>
         <source>Number or sip:/tel: link to call</source>
         <translation>Номер или ссылка sip:/tel: для звонка</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="202"/>
+        <location filename="../src/main.cpp" line="203"/>
         <source>Import accounts (microsip.ini) and contacts (Contacts.xml) from a MicroSIP folder, then exit. kk-sip must not be running.</source>
         <translation>Импортировать аккаунты (microsip.ini) и контакты (Contacts.xml) из папки MicroSIP и выйти. kk-sip должен быть закрыт.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="207"/>
+        <location filename="../src/main.cpp" line="208"/>
         <source>Start in the tray without showing the window</source>
         <translation>Запуститься в трее, не показывая окно</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="235"/>
+        <location filename="../src/main.cpp" line="236"/>
         <source>Cannot open database: %1</source>
         <translation>Не удалось открыть базу: %1</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="242"/>
+        <location filename="../src/main.cpp" line="245"/>
         <source>Cannot start SIP stack: %1</source>
         <translation>Не удалось запустить SIP: %1</translation>
     </message>

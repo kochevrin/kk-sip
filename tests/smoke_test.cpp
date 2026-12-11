@@ -10,12 +10,14 @@
 #include "core/WindowPlacement.h"
 #include "core/Database.h"
 #include "core/MicrosipImport.h"
+#include "core/PhoneBook.h"
 #include "core/Settings.h"
 #include "core/SipUri.h"
 #include "core/UpdateChecker.h"
 #include "sip/SipEngine.h"
 #include "ui/AccountDialog.h"
 #include "ui/AccountSwitcher.h"
+#include "ui/ContactsTab.h"
 #include "ui/CallPanel.h"
 #include "ui/DialerTab.h"
 #include "ui/HistoryTab.h"
@@ -87,6 +89,8 @@ private slots:
     void policyRegistry();
     void policyDirectory();
     void policyPasswordFile();
+    void sharedPhoneBook();
+    void microsipContactsOnce();
     void layoutAudit();
 
 private:
@@ -1197,6 +1201,135 @@ void SmokeTest::policyPasswordFile()
 
     qunsetenv("KKSIP_TEST_LOGIN");
     qunsetenv("KKSIP_POLICY_FILE");
+    s = saved;
+    s.save();
+}
+
+void SmokeTest::sharedPhoneBook()
+{
+    // ContactsFile in the policy: a phone book everyone sees, read-only, kept in memory.
+    Settings &s = Settings::instance();
+    const Settings saved = s;
+    QTemporaryDir dir;
+    const QString book = dir.filePath(QStringLiteral("contacts.xml"));
+    auto write = [](const QString &path, const QByteArray &data) {
+        QFile f(path);
+        return f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write(data) == data.size();
+    };
+    QVERIFY(write(book, "<?xml version=\"1.0\"?>\r\n<contacts>\r\n"
+                        "<contact name=\"\xD0\x91\xD0\xBE\xD0\xB3\xD0\xB0\xD0\xBD \xD0\x9D\xD0\xB0\xD1\x82\xD0\xB0\xD0\xBB\xD1\x8C\xD1\x8F\" number=\"404\" presence=\"1\"/>\r\n"
+                        "<contact name=\"Reception desk with a rather long name\" number=\"405\" presence=\"0\"/>\r\n"
+                        "<contact name=\"Someone else's Anna\" number=\"103\" presence=\"0\"/>\r\n"
+                        "</contacts>\r\n"));
+    const QString policyPath = dir.filePath(QStringLiteral("policy.ini"));
+    QVERIFY(write(policyPath, "ContactsFile=" + book.toUtf8() + "\n"));
+    qputenv("KKSIP_POLICY_FILE", policyPath.toLocal8Bit());
+    s.load();
+    QCOMPARE(s.contactsFile, book);
+
+    const int own = int(m_db->ownContacts().size());
+    m_db->setSharedContacts(PhoneBook::loadShared(s.contactsFile));
+    auto find = [this](const QString &number) {
+        QList<Contact> hits;
+        for (const Contact &c : m_db->contacts())
+            if (c.number == number)
+                hits << c;
+        return hits;
+    };
+    const QList<Contact> bogan = find(QStringLiteral("404"));
+    QCOMPARE(bogan.size(), 1);
+    QVERIFY(bogan.first().shared && bogan.first().id < 0);
+    QVERIFY(bogan.first().blf); // presence="1"
+    QCOMPARE(find(QStringLiteral("103")).size(), 1); // the user's own Anna wins
+    QVERIFY(!find(QStringLiteral("103")).first().shared);
+    QCOMPARE(m_db->nameForNumber(QStringLiteral("405")), QStringLiteral("Reception desk with a rather long name"));
+    QCOMPARE(int(m_db->ownContacts().size()), own);
+    QCOMPARE(int(m_db->contacts().size()), own + 2);
+
+    // Read-only: saving or deleting a shared contact changes nothing.
+    Contact edited = bogan.first();
+    edited.name = QStringLiteral("Changed");
+    m_db->saveContact(edited);
+    m_db->removeContact(edited.id);
+    QCOMPARE(find(QStringLiteral("404")).first().name, bogan.first().name);
+    QCOMPARE(int(m_db->ownContacts().size()), own);
+
+    // Marked in the Contacts tab.
+    auto *tab = m_window->findChild<ContactsTab *>();
+    QVERIFY(tab);
+    auto *list = tab->findChild<QListWidget *>();
+    QVERIFY(list);
+    int marked = 0;
+    for (int i = 0; i < list->count(); ++i)
+        if (!list->item(i)->data(ListDelegate::BadgeRole).toString().isEmpty())
+            ++marked;
+    QCOMPARE(marked, 2);
+    auto *tabs = m_window->findChild<QTabWidget *>(QStringLiteral("mainTabs"));
+    tabs->setCurrentIndex(2);
+    QTest::qWait(150);
+    shot(m_window.get(), QStringLiteral("07d-contacts-shared"));
+    tabs->setCurrentIndex(0);
+
+    // Away from the office: the copy from last time.
+    QVERIFY(QFile::remove(book));
+    QCOMPARE(PhoneBook::loadShared(s.contactsFile).size(), 3);
+
+    // CSV with a busy lamp column, both separators, quotes.
+    const QString csv = dir.filePath(QStringLiteral("contacts.csv"));
+    QVERIFY(write(csv, "\xEF\xBB\xBFname,number,blf\r\nIvan,501,1\r\n\"Petrov, Petr\";502\r\n"));
+    const QList<Contact> fromCsv = PhoneBook::loadShared(csv);
+    QCOMPARE(fromCsv.size(), 2);
+    QCOMPARE(fromCsv.at(0).name, QStringLiteral("Ivan"));
+    QVERIFY(fromCsv.at(0).blf);
+    QCOMPARE(fromCsv.at(1).name, QStringLiteral("Petrov, Petr"));
+    QVERIFY(!fromCsv.at(1).blf);
+
+    // The policy gone: no shared phone book, and no copy left behind.
+    QVERIFY(PhoneBook::loadShared(QString()).isEmpty());
+    QVERIFY(PhoneBook::loadShared(csv).size() == 2 && QFile::remove(csv));
+    QVERIFY(PhoneBook::loadShared(QString()).isEmpty());
+    QVERIFY(PhoneBook::loadShared(csv).isEmpty());
+
+    m_db->setSharedContacts({});
+    QCOMPARE(int(m_db->contacts().size()), own);
+    qunsetenv("KKSIP_POLICY_FILE");
+    s = saved;
+    s.save();
+}
+
+void SmokeTest::microsipContactsOnce()
+{
+    // The first start takes over MicroSIP's own contacts once, skipping known numbers.
+    Settings &s = Settings::instance();
+    const Settings saved = s;
+    QTemporaryDir dir;
+    QFile f(dir.filePath(QStringLiteral("Contacts.xml")));
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write("<?xml version=\"1.0\"?>\n<contacts>\n"
+            "<contact name=\"In the shared book\" number=\"405\"/>\n"
+            "<contact name=\"Echo again\" number=\"600\"/>\n"
+            "<contact name=\"Taxi\" number=\"0 800 300 300\"/>\n"
+            "</contacts>\n");
+    f.close();
+    qputenv("KKSIP_MICROSIP_DIR", dir.path().toLocal8Bit());
+    m_db->setSharedContacts({{0, QStringLiteral("Reception"), QStringLiteral("405")}});
+    s.microsipContactsImported = false;
+    const int own = int(m_db->ownContacts().size());
+
+    QCOMPARE(PhoneBook::microsipContactFiles(), QStringList{f.fileName()});
+    QCOMPARE(PhoneBook::importMicrosipOnce(m_db.get()), 1);
+    QCOMPARE(int(m_db->ownContacts().size()), own + 1);
+    QVERIFY(s.microsipContactsImported);
+    s.load();
+    QVERIFY(s.microsipContactsImported); // saved
+    QCOMPARE(PhoneBook::importMicrosipOnce(m_db.get()), 0);
+
+    for (const Contact &c : m_db->ownContacts())
+        if (c.number == QLatin1String("0800300300"))
+            m_db->removeContact(c.id);
+    QCOMPARE(int(m_db->ownContacts().size()), own);
+    m_db->setSharedContacts({});
+    qunsetenv("KKSIP_MICROSIP_DIR");
     s = saved;
     s.save();
 }

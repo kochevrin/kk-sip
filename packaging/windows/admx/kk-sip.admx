@@ -15,6 +15,7 @@
   <supportedOn>
     <definitions>
       <definition name="SUPPORTED_KkSip_0_3" displayName="$(string.SUPPORTED_KkSip_0_3)" />
+      <definition name="SUPPORTED_KkSip_0_4" displayName="$(string.SUPPORTED_KkSip_0_4)" />
     </definitions>
   </supportedOn>
   <categories>
@@ -138,6 +139,15 @@
       <supportedOn ref="SUPPORTED_KkSip_0_3" />
       <elements>
         <decimal id="SipPort" valueName="SipPort" required="true" minValue="0" maxValue="65535" />
+      </elements>
+    </policy>
+
+    <policy name="ContactsFile" class="Both" displayName="$(string.ContactsFile)" explainText="$(string.ContactsFile_Help)"
+            presentation="$(presentation.ContactsFile)" key="Software\Policies\kk-sip">
+      <parentCategory ref="KkSip" />
+      <supportedOn ref="SUPPORTED_KkSip_0_4" />
+      <elements>
+        <text id="ContactsFile" valueName="ContactsFile" required="true" maxLength="1024" />
       </elements>
     </policy>
   </policies>

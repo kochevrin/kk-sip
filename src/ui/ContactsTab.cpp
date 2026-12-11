@@ -1,6 +1,7 @@
 #include "ui/ContactsTab.h"
 
 #include "core/MicrosipImport.h"
+#include "core/PhoneBook.h"
 #include "core/Settings.h"
 #include "core/SipUri.h"
 #include "ui/Icons.h"
@@ -177,9 +178,12 @@ QString ContactsTab::blfText(const BlfInfo &info)
 void ContactsTab::updateLamp(QListWidgetItem *item, const Contact &c)
 {
     item->setData(ListDelegate::HasLampSlotRole, m_anyLamp);
+    const QString sharedNote = c.shared ? QStringLiteral("\n") + tr("From the shared phone book. Ask your administrator to change it.")
+                                        : QString();
     if (!c.blf) {
         item->setData(ListDelegate::LampRole, QVariant());
         item->setData(ListDelegate::SubtitleRole, c.name == c.number ? QString() : c.number);
+        item->setToolTip(c.shared ? c.number + sharedNote : QString());
         return;
     }
     const BlfInfo info = m_engine->blf(c.id);
@@ -194,7 +198,7 @@ void ContactsTab::updateLamp(QListWidgetItem *item, const Contact &c)
     item->setData(ListDelegate::LampRole, lamp);
     const QString number = c.name == c.number ? QString() : c.number + QStringLiteral(" · ");
     item->setData(ListDelegate::SubtitleRole, number + blfText(info));
-    item->setToolTip(c.number + QStringLiteral(" — ") + blfText(info));
+    item->setToolTip(c.number + QStringLiteral(" — ") + blfText(info) + sharedNote);
 }
 
 void ContactsTab::refreshLamps()
@@ -225,6 +229,8 @@ void ContactsTab::reload()
             continue;
         auto *item = new QListWidgetItem(c.name.isEmpty() ? c.number : c.name);
         item->setData(IdRole, c.id);
+        if (c.shared)
+            item->setData(ListDelegate::BadgeRole, tr("shared"));
         m_list->addItem(item);
     }
     refreshLamps();
@@ -235,7 +241,7 @@ void ContactsTab::setLampsForInternal(bool on)
     // Internal = short extension numbers; city and mobile numbers have no lamp on a PBX.
     static const QRegularExpression internal(QStringLiteral("^\\d{2,5}$"));
     int changed = 0;
-    for (Contact c : m_db->contacts()) {
+    for (Contact c : m_db->ownContacts()) {
         const bool want = on && internal.match(c.number).hasMatch();
         if (c.blf == want)
             continue;
@@ -279,59 +285,32 @@ void ContactsTab::showMenu(const QPoint &pos)
             menu.addAction(Icons::get(QStringLiteral("call-incoming"), QStringLiteral("call-in.svg")), tr("Pick up the call (%1)").arg(code), this,
                            [this, code] { emit callRequested(code); });
         }
-        QAction *lamp = menu.addAction(tr("Busy lamp (BLF)"), this, [this, c](bool on) {
-            Contact edited = c;
-            edited.blf = on;
-            m_db->saveContact(edited);
-        });
-        lamp->setCheckable(true);
-        lamp->setChecked(c.blf);
-        menu.addAction(Icons::get(QStringLiteral("document-edit")), tr("Edit…"), this,
-                       [this, c] { editContact(c.id); });
+        if (!c.shared) {
+            QAction *lamp = menu.addAction(tr("Busy lamp (BLF)"), this, [this, c](bool on) {
+                Contact edited = c;
+                edited.blf = on;
+                m_db->saveContact(edited);
+            });
+            lamp->setCheckable(true);
+            lamp->setChecked(c.blf);
+            menu.addAction(Icons::get(QStringLiteral("document-edit")), tr("Edit…"), this,
+                           [this, c] { editContact(c.id); });
+        }
         menu.addAction(Icons::get(QStringLiteral("edit-copy")), tr("Copy number"), this,
                        [c] { QApplication::clipboard()->setText(c.number); });
-        menu.addSeparator();
-        menu.addAction(Icons::get(QStringLiteral("edit-delete")), tr("Delete"), this, [this, c] {
-            if (QMessageBox::question(this, tr("Delete contact"), tr("Delete %1?").arg(c.name))
-                == QMessageBox::Yes)
-                m_db->removeContact(c.id);
-        });
+        if (!c.shared) {
+            menu.addSeparator();
+            menu.addAction(Icons::get(QStringLiteral("edit-delete")), tr("Delete"), this, [this, c] {
+                if (QMessageBox::question(this, tr("Delete contact"), tr("Delete %1?").arg(c.name))
+                    == QMessageBox::Yes)
+                    m_db->removeContact(c.id);
+            });
+        }
     } else {
         menu.addAction(Icons::get(QStringLiteral("contact-new")), tr("Add contact…"), this,
                        &ContactsTab::addContact);
     }
     menu.exec(m_list->viewport()->mapToGlobal(pos));
-}
-
-static QStringList parseCsvLine(const QString &line)
-{
-    QStringList out;
-    QString cur;
-    bool quoted = false;
-    for (int i = 0; i < line.size(); ++i) {
-        const QChar ch = line.at(i);
-        if (quoted) {
-            if (ch == QLatin1Char('"')) {
-                if (i + 1 < line.size() && line.at(i + 1) == QLatin1Char('"')) {
-                    cur += ch;
-                    ++i;
-                } else {
-                    quoted = false;
-                }
-            } else {
-                cur += ch;
-            }
-        } else if (ch == QLatin1Char('"')) {
-            quoted = true;
-        } else if (ch == QLatin1Char(',') || ch == QLatin1Char(';')) {
-            out << cur.trimmed();
-            cur.clear();
-        } else {
-            cur += ch;
-        }
-    }
-    out << cur.trimmed();
-    return out;
 }
 
 void ContactsTab::importFile()
@@ -350,17 +329,7 @@ void ContactsTab::importFile()
     if (path.endsWith(QLatin1String(".xml"), Qt::CaseInsensitive)) {
         found = MicrosipImport::readContacts(&file);
     } else {
-        QTextStream in(&file);
-        while (!in.atEnd()) {
-            const QStringList cols = parseCsvLine(in.readLine());
-            if (cols.size() < 2)
-                continue;
-            Contact c{0, cols.at(0), SipUri::cleanNumber(cols.at(1))};
-            // Skip a header row like "name,number".
-            if (c.number.isEmpty() || c.number.compare(QLatin1String("number"), Qt::CaseInsensitive) == 0)
-                continue;
-            found.append(c);
-        }
+        found = PhoneBook::readCsv(&file);
     }
 
     const int added = MicrosipImport::mergeContacts(m_db, found);
@@ -381,6 +350,7 @@ void ContactsTab::exportCsv()
     QTextStream out(&file);
     auto quote = [](QString s) { return QLatin1Char('"') + s.replace(QLatin1Char('"'), QStringLiteral("\"\"")) + QLatin1Char('"'); };
     out << "name,number\n";
-    for (const Contact &c : std::as_const(m_contacts))
+    const QList<Contact> own = m_db->ownContacts(); // the shared phone book is the administrator's
+    for (const Contact &c : own)
         out << quote(c.name) << ',' << quote(c.number) << '\n';
 }

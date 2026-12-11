@@ -50,7 +50,8 @@ uses) and Qt 6.
 - **Central configuration for companies**: the PBX account, codecs, start at logon and
   update checks set for everyone through Group Policy (ADMX templates in English,
   Ukrainian and Russian), the registry or `/etc/kk-sip/policy.ini`; the extension from
-  Active Directory, the password from a file on a share or typed once by the user. See
+  Active Directory, the password from a file on a share or typed once by the user, a
+  shared phone book next to each user's own contacts. See
   [docs/provisioning.md](docs/provisioning.md)
 
 <p align="center">
@@ -108,7 +109,8 @@ kk-sip --import-microsip /path/to/that/folder
 ```
 
 MicroSIP encrypts passwords with a Windows key, so accounts arrive switched off.
-Pick one and press *Call*, and kk-sip asks for its password.
+Pick one and press *Call*, and kk-sip asks for its password. On Windows, kk-sip also
+takes over MicroSIP's contacts by itself at its first start.
 
 ## Android
 
