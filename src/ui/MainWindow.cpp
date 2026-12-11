@@ -1,5 +1,6 @@
 #include "ui/MainWindow.h"
 
+#include "core/BusyMarker.h"
 #include "core/Database.h"
 #include "core/Settings.h"
 #include "core/SipUri.h"
@@ -213,6 +214,11 @@ MainWindow::MainWindow(SipEngine *engine, Database *db, QWidget *parent)
         m_history->reload();
     });
     connect(m_engine, &SipEngine::callEnded, this, &MainWindow::onCallEnded);
+    // Keeps the administrator's update script from closing kk-sip during a call.
+    BusyMarker::set(false); // left over if kk-sip ended during a call
+    auto busy = [this] { BusyMarker::set(!m_engine->calls().isEmpty()); };
+    connect(m_engine, &SipEngine::callChanged, this, busy);
+    connect(m_engine, &SipEngine::callEnded, this, busy);
 
     auto *settingsShortcut = new QShortcut(QKeySequence::Preferences, this);
     connect(settingsShortcut, &QShortcut::activated, this, &MainWindow::openSettings);
@@ -811,6 +817,7 @@ bool MainWindow::quit()
     Settings::instance().save();
     if (m_tray)
         m_tray->hide();
+    BusyMarker::set(false);
     qApp->quit();
     return true;
 }

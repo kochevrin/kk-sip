@@ -8,6 +8,7 @@
 
 #include "core/Autostart.h"
 #include "core/WindowPlacement.h"
+#include "core/BusyMarker.h"
 #include "core/Database.h"
 #include "core/MicrosipImport.h"
 #include "core/PhoneBook.h"
@@ -282,11 +283,17 @@ void SmokeTest::outgoingEcho()
 {
     if (m_offline)
         QSKIP("needs the test PBX");
+    // The update script's "on a call" marker (BusyMarker): there during the call only.
+    QTemporaryDir busyDir;
+    qputenv("KKSIP_BUSY_DIR", busyDir.path().toLocal8Bit());
+    const QString marker = BusyMarker::path();
+    QVERIFY(!marker.isEmpty());
     m_window->dial(QStringLiteral("600"));
     QVERIFY(QTest::qWaitFor([&] {
         const QList<CallView> calls = m_engine->calls();
         return !calls.isEmpty() && calls.first().state == CallView::Active;
     }, 10000));
+    QVERIFY(QFile::exists(marker));
     QTest::qWait(1500);
     shot(m_window.get(), QStringLiteral("02-call-active"));
     m_window->setWideView(true);
@@ -305,6 +312,8 @@ void SmokeTest::outgoingEcho()
 
     m_engine->hangup(call.id);
     QVERIFY(waitNoCalls());
+    QVERIFY(!QFile::exists(marker));
+    qunsetenv("KKSIP_BUSY_DIR");
     const HistoryEntry h = lastHistory();
     QCOMPARE(h.number, QStringLiteral("600"));
     QCOMPARE(h.status, HistoryEntry::Answered);
