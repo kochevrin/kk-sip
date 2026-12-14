@@ -59,6 +59,7 @@ struct BlfInfo {
 struct AudioDevice {
     QString key;   // "driver|name", stored in settings
     QString name;
+    QString displayName; // human-readable label for lists; falls back to name
     bool input = false;
     bool output = false;
 };

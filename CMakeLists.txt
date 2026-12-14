@@ -66,6 +66,15 @@ if(APPLE)
     string(REPLACE "-framework;" "-framework " KKSIP_PJSIP_LIBS "${KKSIP_PJSIP_LIBS}")
 endif()
 target_link_libraries(kk-sip-core PUBLIC ${KKSIP_PJSIP_LIBS})
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    # SipEngine asks ALSA for the DESC hint of each PCM (friendly device names).
+    find_package(ALSA REQUIRED)
+    target_link_libraries(kk-sip-core PUBLIC ALSA::ALSA)
+    # Enumerate the sound server's real sink/source endpoints, not every ALSA PCM.
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse)
+    target_link_libraries(kk-sip-core PUBLIC PkgConfig::PULSE)
+endif()
 if(WIN32)
     # Active Directory lookups for %AD:ipPhone% in the policy (src/core/Directory.cpp),
     # passwords encrypted for the user (src/core/Settings.cpp).

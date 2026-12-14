@@ -240,10 +240,11 @@ QWidget *SettingsDialog::createAudioPage()
     m_playback->addItem(tr("System default"), QString());
     const QList<AudioDevice> devices = m_engine->audioDevices();
     for (const AudioDevice &d : devices) {
+        const QString label = d.displayName.isEmpty() ? d.name : d.displayName;
         if (d.input)
-            m_capture->addItem(d.name, d.key);
+            m_capture->addItem(label, d.key);
         if (d.output)
-            m_playback->addItem(d.name, d.key);
+            m_playback->addItem(label, d.key);
     }
     m_capture->setCurrentIndex(qMax(0, m_capture->findData(s.captureDevice)));
     m_playback->setCurrentIndex(qMax(0, m_playback->findData(s.playbackDevice)));
