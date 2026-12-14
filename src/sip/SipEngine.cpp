@@ -7,11 +7,19 @@
 #include <QSet>
 #include <QDir>
 #include <QFile>
+#include <QProcess>
 #include <QRegularExpression>
 #include <QStandardPaths>
 #include <QTimer>
 
 #include <pjsua2.hpp>
+
+#if defined(Q_OS_LINUX)
+#include <alsa/asoundlib.h>
+#include <pulse/pulseaudio.h>
+#include <cstdlib>
+#include <cstring>
+#endif
 
 #include <algorithm>
 
@@ -964,150 +972,123 @@ void SipEngine::stopTones()
 #if defined(Q_OS_LINUX)
 namespace {
 
-// ALSA short card id -> long name from /proc/asound/cards, e.g.
-// Mode -> "Logitech G522 LIGHTSPEED - Wireless Mode" (vendor included).
-QHash<QString, QString> alsaCardNames()
+// "NAME" -> first line of "DESC" from ALSA name hints, e.g.
+// front:CARD=Mode,DEV=0 -> "G522 LIGHTSPEED - Wireless Mode, USB Audio".
+// The second DESC line is technical ("Front output / input"), keep it out of the UI.
+QHash<QString, QString> alsaDescriptionHints()
 {
     QHash<QString, QString> out;
-    QFile f(QStringLiteral("/proc/asound/cards"));
-    if (!f.open(QIODevice::ReadOnly | QIODevice::Text))
+    void **hints = nullptr;
+    if (snd_device_name_hint(-1, "pcm", &hints) < 0 || !hints)
         return out;
-    const QRegularExpression re(QStringLiteral("^\\s*(\\d+)\\s+\\[([^\\]]+)\\]:\\s*(.*)$"));
-    const QStringList lines = QString::fromUtf8(f.readAll()).split(QLatin1Char('\n'));
-    QString currentId;
-    for (const QString &raw : lines) {
-        const QString line = raw.trimmed();
-        const auto m = re.match(line);
-        if (m.hasMatch()) {
-            currentId = m.captured(2).trimmed();
-            QString longName = m.captured(3).trimmed();
-            // Drop the trailing "at <bus>" part; keep the readable product name.
-            const int at = longName.indexOf(QStringLiteral(" at "));
-            if (at >= 0)
-                longName = longName.left(at).trimmed();
-            if (!longName.isEmpty())
-                out.insert(currentId, longName);
-            continue;
+    for (void **h = hints; *h; ++h) {
+        char *name = snd_device_name_get_hint(*h, "NAME");
+        char *desc = snd_device_name_get_hint(*h, "DESC");
+        if (name && desc) {
+            QString text = QString::fromUtf8(desc);
+            const int nl = text.indexOf(QLatin1Char('\n'));
+            if (nl >= 0)
+                text = text.left(nl);
+            // "..., USB Audio" / "..., HDMI N" are transport/port names, not part
+            // of the device name the user cares about.
+            text.remove(QRegularExpression(QStringLiteral(",\\s*USB Audio$"), QRegularExpression::CaseInsensitiveOption));
+            text.remove(QRegularExpression(QStringLiteral(",\\s*HDMI\\s+\\d+$"), QRegularExpression::CaseInsensitiveOption));
+            // "..., ALC269VC Analog" is the codec chip name, not the card.
+            text.remove(QRegularExpression(QStringLiteral(",\\s*[A-Z0-9]+\\s+(Analog|Mono|Stereo)$"), QRegularExpression::CaseInsensitiveOption));
+            text = text.trimmed();
+            if (!text.isEmpty())
+                out.insert(QString::fromUtf8(name), text);
         }
-        // The indented second line holds the long card name, vendor included:
-        // "Logitech G522 LIGHTSPEED - Wireless Mode at usb-..., full speed".
-        if (!currentId.isEmpty() && !line.isEmpty()) {
-            QString longName = line;
-            const int at = longName.indexOf(QStringLiteral(" at "));
-            if (at >= 0)
-                longName = longName.left(at).trimmed();
-            if (!longName.isEmpty())
-                out.insert(currentId, longName);
-            currentId.clear();
-        }
+        free(name);
+        free(desc);
     }
+    snd_device_name_free_hint(hints);
     return out;
 }
 
-// PCI vendor/device id -> product name from pci.ids, used to tell apart
-// cards ALSA calls the same ("HD-Audio Generic" in /proc/asound/cards):
-// Radeon HDMI audio vs the motherboard Ryzen audio codec.
-QString pciProductName(const QHash<QString, QString> &vendorDeviceNames,
-                       const QString &vendorId, const QString &deviceId)
+// Presence of actual sink/source endpoints from PulseAudio/PipeWire, keyed by
+// ALSA card index. If the sound server is unavailable, leave the PCM list alone.
+struct AlsaPresence {
+    bool available = false;
+    QSet<QString> input;
+    QSet<QString> output;
+    bool sinksDone = false;
+    bool sourcesDone = false;
+};
+
+static void pulse_collect_sink_cb(pa_context *, const pa_sink_info *i, int eol, void *userdata)
 {
-    const auto it = vendorDeviceNames.constFind(vendorId + QLatin1Char('/') + deviceId);
-    return it == vendorDeviceNames.constEnd() ? QString() : it.value();
+    auto *result = static_cast<AlsaPresence *>(userdata);
+    if (eol) {
+        result->sinksDone = true;
+        return;
+    }
+    if (!i)
+        return;
+    const char *card = pa_proplist_gets(i->proplist, "alsa.card");
+    if (card)
+        result->output.insert(QString::fromUtf8(card));
 }
 
-QHash<QString, QString> pciIdNames()
+static void pulse_collect_source_cb(pa_context *, const pa_source_info *i, int eol, void *userdata)
 {
-    QHash<QString, QString> out;
-    const QStringList paths = {QStringLiteral("/usr/share/hwdata/pci.ids"),
-                               QStringLiteral("/usr/share/misc/pci.ids")};
-    for (const QString &path : paths) {
-        QFile f(path);
-        if (!f.open(QIODevice::ReadOnly | QIODevice::Text))
-            continue;
-        QString vendor;
-        while (!f.atEnd()) {
-            const QString line = QString::fromUtf8(f.readLine());
-            if (line.startsWith(QLatin1Char('\t'))) {
-                if (vendor.isEmpty())
-                    continue;
-                const QString body = line.trimmed();
-                const int sp = body.indexOf(QLatin1Char(' '));
-                if (sp <= 0)
-                    continue;
-                const QString dev = body.left(sp).toLower();
-                QString name = body.mid(sp + 1).trimmed();
-                // Drop bracketed codenames trailing the product name.
-                const int bracket = name.indexOf(QStringLiteral(" ["));
-                if (bracket >= 0)
-                    name = name.left(bracket).trimmed();
-                if (!dev.isEmpty() && !name.isEmpty())
-                    out.insert(vendor + QLatin1Char('/') + dev, name);
-            } else if (!line.trimmed().isEmpty() && !line.startsWith(QLatin1Char('#'))) {
-                const QString body = line.trimmed();
-                const int sp = body.indexOf(QLatin1Char(' '));
-                vendor = sp > 0 ? body.left(sp).toLower() : QString();
-                // Vendor-level name ("1022 / Advanced Micro Devices...") so the
-                // fallback in pciCardLabel() has something to return.
-                if (!vendor.isEmpty() && sp > 0) {
-                    QString vname = body.mid(sp + 1).trimmed();
-                    const int bracket = vname.indexOf(QStringLiteral(" ["));
-                    if (bracket >= 0)
-                        vname = vname.left(bracket).trimmed();
-                    if (!vname.isEmpty())
-                        out.insert(vendor + QLatin1Char('/'), vname);
-                }
-            }
-        }
-        if (!out.isEmpty())
+    auto *result = static_cast<AlsaPresence *>(userdata);
+    if (eol) {
+        result->sourcesDone = true;
+        return;
+    }
+    if (!i)
+        return;
+    if (i->monitor_of_sink != PA_INVALID_INDEX)
+        return;
+    const char *card = pa_proplist_gets(i->proplist, "alsa.card");
+    if (card)
+        result->input.insert(QString::fromUtf8(card));
+}
+
+AlsaPresence pulseAlsaPresence()
+{
+    AlsaPresence result;
+    pa_mainloop *ml = pa_mainloop_new();
+    if (!ml)
+        return result;
+    pa_mainloop_api *api = pa_mainloop_get_api(ml);
+    pa_context *ctx = pa_context_new(api, "kk-sip audio device list");
+    if (!ctx) {
+        pa_mainloop_free(ml);
+        return result;
+    }
+    pa_context_set_state_callback(ctx, [](pa_context *c, void *userdata) {
+        auto *result = static_cast<AlsaPresence *>(userdata);
+        switch (pa_context_get_state(c)) {
+        case PA_CONTEXT_READY: {
+            pa_operation *sinks = pa_context_get_sink_info_list(c, pulse_collect_sink_cb, result);
+            pa_operation *sources = pa_context_get_source_info_list(c, pulse_collect_source_cb, result);
+            if (sinks)
+                pa_operation_unref(sinks);
+            if (sources)
+                pa_operation_unref(sources);
             break;
+        }
+        case PA_CONTEXT_FAILED:
+        case PA_CONTEXT_TERMINATED:
+            break;
+        default:
+            break;
+        }
+    }, &result);
+    if (pa_context_connect(ctx, nullptr, PA_CONTEXT_NOFLAGS, nullptr) == 0) {
+        int ret = 0;
+        while (pa_mainloop_iterate(ml, 1, &ret) >= 0) {
+            if (result.sinksDone && result.sourcesDone)
+                break;
+        }
+        result.available = result.sinksDone || result.sourcesDone;
     }
-    return out;
-}
-
-// Short friendly label for a PCI sound card from sysfs ids, e.g.
-// "Radeon High Definition Audio Controller", or empty if unknown.
-QString pciCardLabel(const QString &cardIndex, const QHash<QString, QString> &pciNames)
-{
-    const QString base = QStringLiteral("/sys/class/sound/card") + cardIndex + QStringLiteral("/device");
-    QFile vf(base + QStringLiteral("/vendor"));
-    QFile df(base + QStringLiteral("/device"));
-    if (!vf.open(QIODevice::ReadOnly | QIODevice::Text) || !df.open(QIODevice::ReadOnly | QIODevice::Text))
-        return QString();
-    const QString vendor = QString::fromUtf8(vf.readAll()).trimmed().toLower()
-                               .remove(QStringLiteral("0x")).toLower();
-    const QString device = QString::fromUtf8(df.readAll()).trimmed().toLower()
-                               .remove(QStringLiteral("0x")).toLower();
-    if (vendor.isEmpty() || device.isEmpty())
-        return QString();
-    QString name = pciProductName(pciNames, vendor, device);
-    if (name.isEmpty())
-        name = pciProductName(pciNames, vendor, QString());
-    // "Family 17h/19h/1ah HD Audio Controller" names the CPU family, not the
-    // codec; say "AMD HD Audio Controller" instead of the bare vendor.
-    if (name.startsWith(QStringLiteral("Family "), Qt::CaseInsensitive)) {
-        const QString vendorName = pciProductName(pciNames, vendor, QString());
-        const QString shortVendor = vendorName.startsWith(QStringLiteral("Advanced Micro Devices"), Qt::CaseInsensitive)
-            ? QStringLiteral("AMD")
-            : vendorName;
-        name = shortVendor.isEmpty() ? name : shortVendor + QStringLiteral(" HD Audio Controller");
-    }
-    return name;
-}
-
-// Short card id -> numeric index from /proc/asound/cards ("Mode" -> "3"),
-// needed to find the sysfs entry for pciCardLabel().
-QHash<QString, QString> alsaCardIndexes()
-{
-    QHash<QString, QString> out;
-    QFile f(QStringLiteral("/proc/asound/cards"));
-    if (!f.open(QIODevice::ReadOnly | QIODevice::Text))
-        return out;
-    const QRegularExpression re(QStringLiteral("^\\s*(\\d+)\\s+\\[([^\\]]+)\\]:"));
-    for (const QString &raw : QString::fromUtf8(f.readAll()).split(QLatin1Char('\n'))) {
-        const auto m = re.match(raw.trimmed());
-        if (m.hasMatch())
-            out.insert(m.captured(2).trimmed(), m.captured(1));
-    }
-    return out;
+    pa_context_disconnect(ctx);
+    pa_context_unref(ctx);
+    pa_mainloop_free(ml);
+    return result;
 }
 
 // Card short id from an ALSA PCM name, e.g. "front:CARD=Mode,DEV=0" -> "Mode";
@@ -1123,44 +1104,20 @@ QString alsaCardId(const QString &name)
     return n.hasMatch() ? n.captured(1) : QString();
 }
 
-QString alsaDisplayName(const QString &name, const QHash<QString, QString> &cards,
-                        const QHash<QString, QString> &indexes,
-                        const QHash<QString, QString> &pciNames)
+// PulseAudio reports cards by numeric ALSA index; PJSIP names them by short id.
+QHash<QString, QString> alsaCardIndexes()
 {
-    // Sound-server plugins carry no card of their own; the label says where
-    // the sound ends up, which is the system default device.
-    if (name == QLatin1String("pipewire"))
-        return SipEngine::tr("PipeWire (system default)");
-    if (name == QLatin1String("pulse"))
-        return SipEngine::tr("PulseAudio (system default)");
-    if (name == QLatin1String("default"))
-        return SipEngine::tr("ALSA default");
-
-    const QString card = alsaCardId(name);
-    QString longName;
-    const auto it = cards.constFind(card);
-    if (it != cards.constEnd())
-        longName = it.value();
-
-    // Two PCI controllers share ALSA's "HD-Audio Generic" long name: the GPU's
-    // HDMI audio and the motherboard codec. Tell them apart by the PCI product
-    // label from pci.ids, and note HDMI so the user knows where sound goes.
-    if (longName == QLatin1String("HD-Audio Generic") || longName.isEmpty()) {
-        const auto idxIt = indexes.constFind(card);
-        const QString index = idxIt != indexes.constEnd() ? idxIt.value() : card;
-        const QString pciLabel = pciCardLabel(index, pciNames);
-        if (!pciLabel.isEmpty() && pciLabel != longName) {
-            const int sep = name.indexOf(QLatin1Char(':'));
-            const QString prefix = sep >= 0 ? name.left(sep) : QString();
-            if (prefix == QLatin1String("hdmi"))
-                return pciLabel + QStringLiteral(" (HDMI)");
-            return pciLabel;
-        }
+    QHash<QString, QString> out;
+    QFile f(QStringLiteral("/proc/asound/cards"));
+    if (!f.open(QIODevice::ReadOnly | QIODevice::Text))
+        return out;
+    const QRegularExpression re(QStringLiteral("^\\s*(\\d+)\\s+\\[([^\\]]+)\\]:"));
+    for (const QString &raw : QString::fromUtf8(f.readAll()).split(QLatin1Char('\n'))) {
+        const auto m = re.match(raw.trimmed());
+        if (m.hasMatch())
+            out.insert(m.captured(2).trimmed(), m.captured(1));
     }
-
-    if (!longName.isEmpty())
-        return longName;
-    return name;
+    return out;
 }
 
 } // namespace
@@ -1178,9 +1135,9 @@ QList<AudioDevice> SipEngine::audioDevices() const
             "^(lavrate|samplerate|speexrate|speex|jack|oss|upmix|vdownmix|null)$"
             "|^(usbstream|surround\\d+|iec958|dmix|dsnoop|plughw|hw):"));
 #if defined(Q_OS_LINUX)
-        static const QHash<QString, QString> cards = alsaCardNames();
-        static const QHash<QString, QString> indexes = alsaCardIndexes();
-        static const QHash<QString, QString> pciNames = pciIdNames();
+        static const QHash<QString, QString> hints = alsaDescriptionHints();
+        static const AlsaPresence presence = pulseAlsaPresence();
+        static const QHash<QString, QString> cardIndexes = alsaCardIndexes();
 #endif
         for (const pj::AudioDevInfo &d : devs) {
             if (junk.match(fromStd(d.name)).hasMatch())
@@ -1191,9 +1148,19 @@ QList<AudioDevice> SipEngine::audioDevices() const
             a.input = d.inputCount > 0;
             a.output = d.outputCount > 0;
 #if defined(Q_OS_LINUX)
-            a.displayName = alsaDisplayName(a.name, cards, indexes, pciNames);
-#else
+            // HDMI PCM is playback-only even when ALSA can open it for capture.
+            const QString card = alsaCardId(a.name);
+            if (!card.isEmpty() && presence.available) {
+                const QString index = cardIndexes.value(card, card);
+                a.input = a.input && presence.input.contains(index);
+                a.output = a.output && presence.output.contains(index);
+            }
+#endif
             a.displayName = a.name;
+#if defined(Q_OS_LINUX)
+            const auto hint = hints.constFind(a.name);
+            if (hint != hints.constEnd())
+                a.displayName = hint.value();
 #endif
             out.append(a);
         }
@@ -1237,8 +1204,8 @@ QList<AudioDevice> SipEngine::audioDevices() const
         }
         out.swap(deduped);
 #endif
-        // Two cards can share a long name (e.g. two "HD-Audio Generic"); keep
-        // the PCM name as a suffix so the entries stay distinguishable.
+        // If two PCMs share the same description, keep the PCM name as a
+        // suffix so the entries stay distinguishable in the combo box.
         QHash<QString, int> labelCounts;
         for (const AudioDevice &a : out)
             ++labelCounts[a.displayName];
