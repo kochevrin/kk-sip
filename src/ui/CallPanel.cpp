@@ -12,6 +12,8 @@
 #include <QKeyEvent>
 #include <QMenu>
 #include <QPushButton>
+#include <QSignalBlocker>
+#include <QSlider>
 #include <QTimer>
 #include <QVBoxLayout>
 
@@ -118,6 +120,9 @@ CallPanel::Row *CallPanel::createRow(int callId)
     row->hold->setCheckable(true);
     row->transfer = actionButton(QStringLiteral("transfer"), tr("Transfer call"), row->widget);
     row->transfer->setCheckable(true);
+    row->volume = actionButton(QStringLiteral("volume"), tr("Volume"), row->widget);
+    row->volume->setCheckable(true);
+    row->volume->setObjectName(QStringLiteral("callVolume"));
     row->hangup = new QPushButton(Icons::hangupWhite(), QString(), row->widget);
     row->hangup->setObjectName(QStringLiteral("hangupButton"));
     row->hangup->setToolTip(tr("Hang up"));
@@ -128,6 +133,7 @@ CallPanel::Row *CallPanel::createRow(int callId)
     top->addWidget(row->mute);
     top->addWidget(row->hold);
     top->addWidget(row->transfer);
+    top->addWidget(row->volume);
     top->addSpacing(2);
     top->addWidget(row->hangup);
     v->addLayout(top);
@@ -167,6 +173,52 @@ CallPanel::Row *CallPanel::createRow(int callId)
     row->transferBox->hide();
     v->addWidget(row->transferBox);
 
+    row->volumeBox = new QWidget(row->widget);
+    row->volumeBox->setObjectName(QStringLiteral("callVolumeBox"));
+    auto *vl = new QVBoxLayout(row->volumeBox);
+    vl->setContentsMargins(0, 0, 0, 0);
+    vl->setSpacing(4);
+    auto addSlider = [this, row, vl, callId](const QString &label, const QString &name, bool input) {
+        auto *line = new QHBoxLayout;
+        line->setSpacing(6);
+        auto *caption = new QLabel(label, row->volumeBox);
+        auto *value = new QLabel(row->volumeBox);
+        value->setFixedWidth(36);
+        auto *slider = new QSlider(Qt::Horizontal, row->volumeBox);
+        slider->setObjectName(name);
+        slider->setRange(0, 100);
+        slider->setSingleStep(1);
+        slider->setPageStep(10);
+        slider->setValue(100);
+        slider->setAccessibleName(label);
+        line->addWidget(caption);
+        line->addWidget(slider, 1);
+        line->addWidget(value);
+        vl->addLayout(line);
+        connect(slider, &QSlider::valueChanged, this, [this, row, slider, value, input, callId](int percent) {
+            value->setText(QStringLiteral("%1%").arg(percent));
+            const bool ok = input ? m_engine->setInputVolume(callId, percent) : m_engine->setOutputVolume(callId, percent);
+            if (ok)
+                return;
+            const int actual = input ? m_engine->inputVolume(callId) : m_engine->outputVolume(callId);
+            QSignalBlocker block(slider);
+            slider->setValue(qMax(0, actual));
+            slider->setEnabled(actual >= 0);
+            value->setText(actual >= 0 ? QStringLiteral("%1%").arg(actual) : QStringLiteral("—"));
+        });
+        if (input) {
+            row->micVolume = slider;
+            row->micVolumeValue = value;
+        } else {
+            row->speakerVolume = slider;
+            row->speakerVolumeValue = value;
+        }
+    };
+    addSlider(tr("Microphone:"), QStringLiteral("micVolumeSlider"), true);
+    addSlider(tr("Speaker:"), QStringLiteral("speakerVolumeSlider"), false);
+    row->volumeBox->hide();
+    v->addWidget(row->volumeBox);
+
     // Buttons swap places when a call changes state (Answer -> Mute/Hold/Transfer), so a
     // double click or a click that falls through a closing popup must not hit the new ones.
     auto guarded = [this, row](auto fn) {
@@ -191,6 +243,25 @@ CallPanel::Row *CallPanel::createRow(int callId)
         row->transfer->setChecked(show);
         if (show)
             row->transferEdit->setFocus();
+    }));
+    connect(row->volume, &QPushButton::clicked, this, guarded([this, row, callId] {
+        const bool show = !row->volumeBox->isVisible();
+        row->volumeBox->setVisible(show);
+        row->volume->setChecked(show);
+        if (!show)
+            return;
+        auto load = [](QSlider *slider, QLabel *value, int current) {
+            const bool supported = current >= 0;
+            slider->setEnabled(supported);
+            value->setEnabled(supported);
+            if (supported) {
+                QSignalBlocker block(slider);
+                slider->setValue(qMin(100, current));
+            }
+            value->setText(supported ? QStringLiteral("%1%").arg(qMin(100, current)) : QStringLiteral("—"));
+        };
+        load(row->micVolume, row->micVolumeValue, m_engine->inputVolume(callId));
+        load(row->speakerVolume, row->speakerVolumeValue, m_engine->outputVolume(callId));
     }));
     connect(row->transferEdit, &QLineEdit::returnPressed, this, [this, callId, row] { doTransfer(callId, row); });
     connect(go, &QPushButton::clicked, this, [this, callId, row] { doTransfer(callId, row); });
@@ -229,6 +300,7 @@ void CallPanel::updateRow(Row *row, const CallView &c)
     row->mute->setVisible(active);
     row->hold->setVisible(active);
     row->transfer->setVisible(active);
+    row->volume->setVisible(active);
     row->mute->setChecked(c.muted);
     row->hold->setChecked(c.onHold);
     if (row->muteIcon != int(c.muted)) {
@@ -237,9 +309,12 @@ void CallPanel::updateRow(Row *row, const CallView &c)
                                          Theme::colors().foreground));
         row->mute->setToolTip(c.muted ? tr("Unmute microphone") : tr("Mute microphone"));
     }
-    if (!active)
+    if (!active) {
         row->transferBox->hide();
+        row->volumeBox->hide();
+    }
     row->transfer->setChecked(row->transferBox->isVisible());
+    row->volume->setChecked(row->volumeBox->isVisible());
 }
 
 void CallPanel::refresh()
