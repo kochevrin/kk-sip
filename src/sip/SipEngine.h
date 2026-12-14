@@ -99,6 +99,10 @@ public:
 
     QList<AudioDevice> audioDevices() const;
     void applyAudioDevices(const QString &captureKey, const QString &playbackKey);
+    int inputVolume(int callId) const;
+    int outputVolume(int callId) const;
+    bool setInputVolume(int callId, int volume);
+    bool setOutputVolume(int callId, int volume);
 
     QList<CodecEntry> codecs() const;
     void applyCodecs(const QList<CodecSetting> &codecs);

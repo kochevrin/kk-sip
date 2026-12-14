@@ -48,6 +48,7 @@
 #include <QPushButton>
 #include <QTimer>
 #include <QSignalSpy>
+#include <QSlider>
 #include <QStandardPaths>
 #include <QTabWidget>
 #include <QTemporaryDir>
@@ -265,6 +266,12 @@ void SmokeTest::audioDevices()
         keys << d.key;
     qInfo().noquote() << "audio devices:" << keys.join(QStringLiteral(", "));
     QVERIFY(!keys.contains(QStringLiteral("ALSA|surround51:CARD=PCH,DEV=0")));
+    QVERIFY(!m_engine->setInputVolume(-1, 50));
+    QVERIFY(!m_engine->setOutputVolume(-1, 50));
+    QVERIFY(!m_engine->setInputVolume(0, -1));
+    QVERIFY(!m_engine->setInputVolume(0, 101));
+    QVERIFY(!m_engine->setOutputVolume(0, -1));
+    QVERIFY(!m_engine->setOutputVolume(0, 101));
 }
 
 void SmokeTest::registration()
@@ -296,12 +303,38 @@ void SmokeTest::outgoingEcho()
     QVERIFY(QFile::exists(marker));
     QTest::qWait(1500);
     shot(m_window.get(), QStringLiteral("02-call-active"));
+
+    const CallView call = m_engine->calls().first();
+    auto *volume = m_window->findChild<QPushButton *>(QStringLiteral("callVolume"));
+    QVERIFY(volume && volume->isVisible());
+    volume->click();
+    auto *volumeBox = m_window->findChild<QWidget *>(QStringLiteral("callVolumeBox"));
+    QVERIFY(volumeBox && volumeBox->isVisible());
+    auto *mic = m_window->findChild<QSlider *>(QStringLiteral("micVolumeSlider"));
+    auto *speaker = m_window->findChild<QSlider *>(QStringLiteral("speakerVolumeSlider"));
+    QVERIFY(mic && speaker);
+    const int inputBefore = m_engine->inputVolume(call.id);
+    const int outputBefore = m_engine->outputVolume(call.id);
+    QCOMPARE(mic->isEnabled(), inputBefore >= 0);
+    QCOMPARE(speaker->isEnabled(), outputBefore >= 0);
+    if (inputBefore >= 0) {
+        mic->setValue(63);
+        QCOMPARE(m_engine->inputVolume(call.id), 63);
+        mic->setValue(inputBefore);
+    }
+    if (outputBefore >= 0) {
+        speaker->setValue(37);
+        QCOMPARE(m_engine->outputVolume(call.id), 37);
+        speaker->setValue(outputBefore);
+    }
+    volume->click();
+    QVERIFY(!volumeBox->isVisible());
+
     m_window->setWideView(true);
     QTest::qWait(100);
     shot(m_window.get(), QStringLiteral("02b-call-wide"));
     m_window->setWideView(false);
 
-    const CallView call = m_engine->calls().first();
     m_engine->setMute(call.id, true);
     QVERIFY(m_engine->call(call.id).muted);
     m_engine->setHold(call.id, true);
