@@ -849,10 +849,16 @@ bool SipEngine::transfer(int callId, const QString &input, QString *error)
 
 void SipEngine::updateTones()
 {
+    // A second call while the user is already in one gets short beeps, not the loud ring,
+    // so the person they are talking to stays audible.
+    bool inCall = false;
+    for (KkCall *c : std::as_const(m_calls))
+        if (c->view.state != CallView::Incoming && c->view.state != CallView::Ended)
+            inCall = true;
     Tone want = Tone::None;
     for (KkCall *c : std::as_const(m_calls)) {
         if (c->view.state == CallView::Incoming && !m_dnd) {
-            want = Tone::Ring;
+            want = inCall ? Tone::Waiting : Tone::Ring;
             break;
         }
         // 180 without early media: the far end rings but sends no audio, play our own.
@@ -866,6 +872,8 @@ void SipEngine::updateTones()
         startRing();
     else if (want == Tone::Ringback)
         startRingback();
+    else if (want == Tone::Waiting)
+        startWaiting();
     m_toneState = want;
 }
 
@@ -910,6 +918,27 @@ void SipEngine::startRingback()
         m_tone->startTransmit(m_ep->audDevManager().getPlaybackDevMedia());
     } catch (const pj::Error &e) {
         qWarning() << "ringback:" << fromStd(e.info());
+    }
+}
+
+void SipEngine::startWaiting()
+{
+    // Call waiting: two short 425 Hz beeps every 4 s, quieter than the ring.
+    try {
+        pj::ToneDescVector tones;
+        pj::ToneDesc t;
+        t.freq1 = 425;
+        t.freq2 = 0;
+        t.on_msec = 200;
+        t.off_msec = 200;
+        t.volume = 6000; // half the default level the ring uses
+        tones.push_back(t);
+        t.off_msec = 3600;
+        tones.push_back(t);
+        m_tone->play(tones, true);
+        m_tone->startTransmit(m_ep->audDevManager().getPlaybackDevMedia());
+    } catch (const pj::Error &e) {
+        qWarning() << "call waiting:" << fromStd(e.info());
     }
 }
 

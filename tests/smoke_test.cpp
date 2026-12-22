@@ -78,6 +78,7 @@ private slots:
     void historyViews();
     void manyAccounts();
     void busyLamp();
+    void callWaiting();
     void dialSuggestion();
     void autostart();
     void kwinRule();
@@ -597,6 +598,33 @@ void SmokeTest::busyLamp()
     m_engine->hangupAll();
     QVERIFY(waitNoCalls());
     QVERIFY(QTest::qWaitFor([&] { return lamp() == BlfState::Idle; }, 10000));
+    remote->kill();
+    remote->waitForFinished(3000);
+}
+
+void SmokeTest::callWaiting()
+{
+    if (m_offline)
+        QSKIP("needs the test PBX");
+    // A call that comes in during another one beeps quietly instead of playing the ring,
+    // and rings normally once the first call is over.
+    m_window->dial(QStringLiteral("600"));
+    QVERIFY(QTest::qWaitFor([&] {
+        const QList<CallView> calls = m_engine->calls();
+        return calls.size() == 1 && calls.first().state == CallView::Active;
+    }, 10000));
+    const int first = m_engine->calls().first().id;
+    QSignalSpy incoming(m_engine.get(), &SipEngine::incomingCall);
+    QProcess *remote = startRemote(QStringLiteral("sip:102@") + m_server + QStringLiteral(";transport=tcp"));
+    QVERIFY(incoming.wait(10000));
+    QVERIFY(m_engine->m_toneState == SipEngine::Tone::Waiting);
+
+    m_engine->hangup(first);
+    QVERIFY(QTest::qWaitFor([&] { return m_engine->m_toneState == SipEngine::Tone::Ring; }, 5000));
+
+    remote->write("h\n");
+    QVERIFY(waitNoCalls());
+    QVERIFY(m_engine->m_toneState == SipEngine::Tone::None);
     remote->kill();
     remote->waitForFinished(3000);
 }
