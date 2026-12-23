@@ -10,6 +10,8 @@ class QAbstractButton;
 namespace Icons {
 
 QIcon app();
+// `base` with a red badge in the corner showing `count` (missed calls), at every tray size.
+QIcon withBadge(const QIcon &base, int count);
 // White handsets for the green/red call buttons.
 QIcon callWhite();
 QIcon hangupWhite();

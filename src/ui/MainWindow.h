@@ -94,6 +94,7 @@ private:
     QSystemTrayIcon *m_tray = nullptr;
     QString m_transientMessage;
     int m_missed = 0;
+    int m_trayBadge = -1; // missed count the tray icon shows
     bool m_quitting = false;
     bool m_frameless = false;
     bool m_wide = false;

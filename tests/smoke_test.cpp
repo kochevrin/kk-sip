@@ -463,7 +463,18 @@ void SmokeTest::incomingMissed()
     QVERIFY(tabs);
     tabs->setCurrentIndex(0);
     QVERIFY(tabs->tabText(1).contains(QLatin1String("1")));
+    // A red badge on the tray / taskbar icon until the user looks at the history.
+    auto badgeShown = [&] {
+        const QImage img = m_window->windowIcon().pixmap(QSize(32, 32), 1.0).toImage();
+        const QColor c = img.pixelColor(29, 22); // inside the badge, beside the digit
+        return c.red() > 200 && c.green() < 90 && c.blue() < 90;
+    };
+    QVERIFY(badgeShown());
+    if (!m_shots.isEmpty())
+        for (int size : {16, 24, 32, 64})
+            m_window->windowIcon().pixmap(QSize(size, size), 1.0).save(m_shots + QStringLiteral("/06a-missed-badge-%1.png").arg(size));
     tabs->setCurrentIndex(1);
+    QVERIFY(!badgeShown());
     QTest::qWait(100);
     shot(m_window.get(), QStringLiteral("06-history"));
     tabs->setCurrentIndex(2);

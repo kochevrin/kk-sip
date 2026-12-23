@@ -638,6 +638,7 @@ void MainWindow::setMissed(int count)
     m_missed = count;
     QTabWidget *tabs = tabsOf(m_history);
     tabs->setTabText(tabs->indexOf(m_history), historyTitle());
+    setWindowIcon(Icons::withBadge(Icons::app(), m_missed)); // the taskbar button too
     updateTray();
 }
 
@@ -756,6 +757,10 @@ void MainWindow::updateTray()
     if (m_missed > 0)
         lines << tr("Missed calls: %1").arg(m_missed);
     m_tray->setToolTip(lines.join(QLatin1Char('\n')));
+    if (m_trayBadge != m_missed) {
+        m_tray->setIcon(Icons::withBadge(Icons::app(), m_missed));
+        m_trayBadge = m_missed;
+    }
 }
 
 void MainWindow::showAndRaise()
@@ -765,6 +770,8 @@ void MainWindow::showAndRaise()
         showNormal();
     raise();
     activateWindow();
+    if (isShowing(m_history)) // the missed calls are in front of the user now
+        setMissed(0);
 }
 
 void MainWindow::handleExternal(const QString &message)

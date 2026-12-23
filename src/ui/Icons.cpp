@@ -13,6 +13,36 @@ QIcon app()
     return QIcon(QStringLiteral(":/icons/kk-sip.svg"));
 }
 
+QIcon withBadge(const QIcon &base, int count)
+{
+    if (count <= 0)
+        return base;
+    const QString text = count > 9 ? QStringLiteral("9+") : QString::number(count);
+    QIcon icon;
+    for (int size : {16, 20, 22, 24, 32, 40, 48, 64, 128}) {
+        QPixmap pm = base.pixmap(QSize(size, size), 1.0);
+        QPainter p(&pm);
+        p.setRenderHint(QPainter::Antialiasing);
+        // Bottom right, over the handset; a white ring keeps it visible on a red or dark panel.
+        const qreal d = size * 0.62;
+        const QRectF badge(size - d, size - d, d, d);
+        p.setPen(QPen(Qt::white, qMax(1.0, size / 16.0)));
+        p.setBrush(QColor(0xe5, 0x39, 0x35));
+        p.drawEllipse(badge.adjusted(0.5, 0.5, -0.5, -0.5));
+        if (size >= 20) { // a number is unreadable on a 16 px icon; the red dot says enough
+            QFont f;
+            f.setBold(true);
+            f.setPixelSize(qRound(d * (text.size() > 1 ? 0.5 : 0.66)));
+            p.setFont(f);
+            p.setPen(Qt::white);
+            p.drawText(badge, Qt::AlignCenter, text);
+        }
+        p.end();
+        icon.addPixmap(pm);
+    }
+    return icon;
+}
+
 QIcon callWhite()
 {
     return QIcon(QStringLiteral(":/icons/call-white.svg"));
