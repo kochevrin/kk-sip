@@ -16,7 +16,7 @@ optdepends=('pipewire-alsa: route calls through PipeWire'
 # PJSIP is linked statically: distro builds of pjproject differ in limits (accounts) and codecs.
 source=("$pkgname-$pkgver.tar.gz::https://github.com/kochevrin/kk-sip/archive/refs/tags/v$pkgver.tar.gz"
         "pjproject-$_pjsipver.tar.gz::https://github.com/pjsip/pjproject/archive/refs/tags/$_pjsipver.tar.gz")
-sha256sums=('5eab0d79efefb68fd22415da9cb9debd6e57aa954cff6ade994fd84323b104c6'
+sha256sums=('c361095a9a15f677f3f48a264b5fed897080c8970522cca1af98d88a2ac1420c'
             '065fe06c06788d97c35f563796d59f00ce52fe9558a52d7b490a042a966facce')
 
 build() {
