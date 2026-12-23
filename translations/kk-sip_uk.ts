@@ -171,42 +171,47 @@
 <context>
     <name>CallPanel</name>
     <message>
-        <location filename="../src/ui/CallPanel.cpp" line="47"/>
+        <location filename="../src/ui/CallPanel.cpp" line="49"/>
         <source>Calling…</source>
         <translation>Виклик…</translation>
     </message>
     <message>
-        <location filename="../src/ui/CallPanel.cpp" line="49"/>
+        <location filename="../src/ui/CallPanel.cpp" line="51"/>
         <source>Incoming call</source>
         <translation>Вхідний виклик</translation>
     </message>
     <message>
-        <location filename="../src/ui/CallPanel.cpp" line="51"/>
+        <location filename="../src/ui/CallPanel.cpp" line="53"/>
         <source>Ringing…</source>
         <translation>Дзвонить…</translation>
     </message>
     <message>
-        <location filename="../src/ui/CallPanel.cpp" line="53"/>
+        <location filename="../src/ui/CallPanel.cpp" line="55"/>
         <source>Connecting…</source>
         <translation>З’єднання…</translation>
     </message>
     <message>
-        <location filename="../src/ui/CallPanel.cpp" line="58"/>
+        <location filename="../src/ui/CallPanel.cpp" line="60"/>
         <source>on hold</source>
         <translation>на утриманні</translation>
     </message>
     <message>
-        <location filename="../src/ui/CallPanel.cpp" line="60"/>
+        <location filename="../src/ui/CallPanel.cpp" line="62"/>
         <source>muted</source>
         <translation>мікрофон вимк.</translation>
     </message>
     <message>
-        <location filename="../src/ui/CallPanel.cpp" line="64"/>
+        <location filename="../src/ui/CallPanel.cpp" line="66"/>
         <source>Ended</source>
         <translation>Завершено</translation>
     </message>
     <message>
-        <location filename="../src/ui/CallPanel.cpp" line="140"/>
+        <location filename="../src/ui/CallPanel.cpp" line="123"/>
+        <source>Volume</source>
+        <translation>Гучність</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CallPanel.cpp" line="146"/>
         <source>Answer</source>
         <translation>Відповісти</translation>
     </message>
@@ -215,59 +220,69 @@
         <translation type="vanished">Мікрофон</translation>
     </message>
     <message>
-        <location filename="../src/ui/CallPanel.cpp" line="115"/>
-        <location filename="../src/ui/CallPanel.cpp" line="238"/>
+        <location filename="../src/ui/CallPanel.cpp" line="117"/>
+        <location filename="../src/ui/CallPanel.cpp" line="310"/>
         <source>Mute microphone</source>
         <translation>Вимкнути мікрофон</translation>
     </message>
     <message>
-        <location filename="../src/ui/CallPanel.cpp" line="117"/>
+        <location filename="../src/ui/CallPanel.cpp" line="119"/>
         <source>Hold</source>
         <translation>Утримання</translation>
     </message>
     <message>
-        <location filename="../src/ui/CallPanel.cpp" line="163"/>
+        <location filename="../src/ui/CallPanel.cpp" line="169"/>
         <source>Transfer</source>
         <translation>Переадресація</translation>
     </message>
     <message>
-        <location filename="../src/ui/CallPanel.cpp" line="119"/>
+        <location filename="../src/ui/CallPanel.cpp" line="121"/>
         <source>Transfer call</source>
         <translation>Переадресувати виклик</translation>
     </message>
     <message>
-        <location filename="../src/ui/CallPanel.cpp" line="123"/>
-        <location filename="../src/ui/CallPanel.cpp" line="124"/>
+        <location filename="../src/ui/CallPanel.cpp" line="128"/>
+        <location filename="../src/ui/CallPanel.cpp" line="129"/>
         <source>Hang up</source>
         <translation>Покласти слухавку</translation>
     </message>
     <message>
-        <location filename="../src/ui/CallPanel.cpp" line="158"/>
+        <location filename="../src/ui/CallPanel.cpp" line="164"/>
         <source>Transfer to number…</source>
         <translation>Переадресувати на номер…</translation>
     </message>
     <message>
-        <location filename="../src/ui/CallPanel.cpp" line="142"/>
+        <location filename="../src/ui/CallPanel.cpp" line="148"/>
         <source>Reject</source>
         <translation>Відхилити</translation>
     </message>
     <message>
-        <location filename="../src/ui/CallPanel.cpp" line="238"/>
+        <location filename="../src/ui/CallPanel.cpp" line="217"/>
+        <source>Microphone:</source>
+        <translation>Мікрофон:</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CallPanel.cpp" line="218"/>
+        <source>Speaker:</source>
+        <translation>Динамік:</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CallPanel.cpp" line="310"/>
         <source>Unmute microphone</source>
         <translation>Увімкнути мікрофон</translation>
     </message>
     <message>
-        <location filename="../src/ui/CallPanel.cpp" line="295"/>
+        <location filename="../src/ui/CallPanel.cpp" line="370"/>
         <source>Copy number</source>
         <translation>Копіювати номер</translation>
     </message>
     <message>
-        <location filename="../src/ui/CallPanel.cpp" line="313"/>
+        <location filename="../src/ui/CallPanel.cpp" line="388"/>
         <source>Transfer failed: %1</source>
         <translation>Не вдалося переадресувати: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/CallPanel.cpp" line="317"/>
+        <location filename="../src/ui/CallPanel.cpp" line="392"/>
         <source>Transferring to %1…</source>
         <translation>Переадресація на %1…</translation>
     </message>
@@ -594,25 +609,25 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="88"/>
+        <location filename="../src/ui/MainWindow.cpp" line="89"/>
         <source>Settings…</source>
         <translation>Налаштування…</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="99"/>
-        <location filename="../src/ui/MainWindow.cpp" line="469"/>
-        <location filename="../src/ui/MainWindow.cpp" line="749"/>
+        <location filename="../src/ui/MainWindow.cpp" line="100"/>
+        <location filename="../src/ui/MainWindow.cpp" line="475"/>
+        <location filename="../src/ui/MainWindow.cpp" line="755"/>
         <source>Do not disturb</source>
         <translation>Не турбувати</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="102"/>
+        <location filename="../src/ui/MainWindow.cpp" line="103"/>
         <source>Dark theme</source>
         <translation>Темна тема</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="116"/>
         <location filename="../src/ui/MainWindow.cpp" line="117"/>
+        <location filename="../src/ui/MainWindow.cpp" line="118"/>
         <source>About kk-sip</source>
         <translation>Про програму</translation>
     </message>
@@ -621,177 +636,177 @@
         <translation type="vanished">&lt;b&gt;kk-sip %1&lt;/b&gt;&lt;br&gt;Мінімалістичний SIP-телефон для Linux.&lt;br&gt;На основі PJSIP і Qt. Ліцензія: GPL-2.0-or-later.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="118"/>
+        <location filename="../src/ui/MainWindow.cpp" line="119"/>
         <source>&lt;b&gt;kk-sip %1&lt;/b&gt;&lt;br&gt;Minimal SIP softphone for Linux and Windows.&lt;br&gt;Built on PJSIP and Qt. License: GPL-2.0-or-later.</source>
         <translation>&lt;b&gt;kk-sip %1&lt;/b&gt;&lt;br&gt;Мінімалістичний SIP-телефон для Linux і Windows.&lt;br&gt;На основі PJSIP і Qt. Ліцензія: GPL-2.0-or-later.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="122"/>
-        <location filename="../src/ui/MainWindow.cpp" line="719"/>
-        <location filename="../src/ui/MainWindow.cpp" line="805"/>
+        <location filename="../src/ui/MainWindow.cpp" line="123"/>
+        <location filename="../src/ui/MainWindow.cpp" line="725"/>
+        <location filename="../src/ui/MainWindow.cpp" line="811"/>
         <source>Quit</source>
         <translation>Вихід</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="136"/>
+        <location filename="../src/ui/MainWindow.cpp" line="137"/>
         <source>Dial</source>
         <translation>Набір</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="137"/>
-        <location filename="../src/ui/MainWindow.cpp" line="385"/>
+        <location filename="../src/ui/MainWindow.cpp" line="138"/>
+        <location filename="../src/ui/MainWindow.cpp" line="391"/>
         <source>History</source>
         <translation>Історія</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="138"/>
+        <location filename="../src/ui/MainWindow.cpp" line="139"/>
         <source>Contacts</source>
         <translation>Контакти</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="281"/>
+        <location filename="../src/ui/MainWindow.cpp" line="287"/>
         <source>Wide view: history and contacts next to the dial pad</source>
         <translation>Широкий вигляд: історія та контакти поруч із набирачем номера</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="285"/>
+        <location filename="../src/ui/MainWindow.cpp" line="291"/>
         <source>Minimize</source>
         <translation>Згорнути</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="286"/>
+        <location filename="../src/ui/MainWindow.cpp" line="292"/>
         <source>Close</source>
         <translation>Закрити</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="462"/>
+        <location filename="../src/ui/MainWindow.cpp" line="468"/>
         <source>Add an account in Settings</source>
         <translation>Додайте обліковий запис у налаштуваннях</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="466"/>
+        <location filename="../src/ui/MainWindow.cpp" line="472"/>
         <source>No password: press Call to enter it</source>
         <translation>Немає пароля: натисніть «Подзвонити», щоб ввести</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="467"/>
+        <location filename="../src/ui/MainWindow.cpp" line="473"/>
         <source>Account is off: press Call to turn it on</source>
         <translation>Обліковий запис вимкнено: натисніть «Подзвонити», щоб увімкнути</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="501"/>
+        <location filename="../src/ui/MainWindow.cpp" line="507"/>
         <source>No account to call from</source>
         <translation>Немає облікового запису для дзвінка</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="508"/>
+        <location filename="../src/ui/MainWindow.cpp" line="514"/>
         <source>Call failed: %1</source>
         <translation>Дзвінок не вдався: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="622"/>
+        <location filename="../src/ui/MainWindow.cpp" line="628"/>
         <source>Missed call</source>
         <translation>Пропущений виклик</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="626"/>
+        <location filename="../src/ui/MainWindow.cpp" line="632"/>
         <source>Call failed: %1 %2</source>
         <translation>Дзвінок не вдався: %1 %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="385"/>
+        <location filename="../src/ui/MainWindow.cpp" line="391"/>
         <source>History (%1)</source>
         <translation>Історія (%1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="84"/>
+        <location filename="../src/ui/MainWindow.cpp" line="85"/>
         <source>Menu</source>
         <translation>Меню</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="89"/>
+        <location filename="../src/ui/MainWindow.cpp" line="90"/>
         <source>Wide view</source>
         <translation>Широкий вигляд</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="92"/>
+        <location filename="../src/ui/MainWindow.cpp" line="93"/>
         <source>History and contacts next to the dial pad</source>
         <translation>Історія та контакти поруч із набирачем номера</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="94"/>
+        <location filename="../src/ui/MainWindow.cpp" line="95"/>
         <source>Check for updates…</source>
         <translation>Перевірити оновлення…</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="465"/>
+        <location filename="../src/ui/MainWindow.cpp" line="471"/>
         <source>No username: press Call to enter it</source>
         <translation>Немає імені користувача: натисніть «Подзвонити», щоб ввести</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="666"/>
+        <location filename="../src/ui/MainWindow.cpp" line="672"/>
         <source>Update %1</source>
         <translation>Оновити до %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="667"/>
+        <location filename="../src/ui/MainWindow.cpp" line="673"/>
         <source>kk-sip %1 is out (you have %2). Open the download page.</source>
         <translation>Вийшла kk-sip %1 (у вас %2). Відкрити сторінку завантаження.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="671"/>
+        <location filename="../src/ui/MainWindow.cpp" line="677"/>
         <source>kk-sip update</source>
         <translation>Оновлення kk-sip</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="671"/>
+        <location filename="../src/ui/MainWindow.cpp" line="677"/>
         <source>Version %1 is available.</source>
         <translation>Доступна версія %1.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="674"/>
-        <location filename="../src/ui/MainWindow.cpp" line="683"/>
-        <location filename="../src/ui/MainWindow.cpp" line="688"/>
+        <location filename="../src/ui/MainWindow.cpp" line="680"/>
+        <location filename="../src/ui/MainWindow.cpp" line="689"/>
+        <location filename="../src/ui/MainWindow.cpp" line="694"/>
         <source>Updates</source>
         <translation>Оновлення</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="675"/>
+        <location filename="../src/ui/MainWindow.cpp" line="681"/>
         <source>kk-sip %1 is available (you have %2). Open the download page?</source>
         <translation>Доступна kk-sip %1 (у вас %2). Відкрити сторінку завантаження?</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="684"/>
+        <location filename="../src/ui/MainWindow.cpp" line="690"/>
         <source>You have the latest version, %1.</source>
         <translation>У вас остання версія, %1.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="688"/>
+        <location filename="../src/ui/MainWindow.cpp" line="694"/>
         <source>Could not check for updates: %1</source>
         <translation>Не вдалося перевірити оновлення: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="716"/>
+        <location filename="../src/ui/MainWindow.cpp" line="722"/>
         <source>Show</source>
         <translation>Показати</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="747"/>
+        <location filename="../src/ui/MainWindow.cpp" line="753"/>
         <source>Online: %1 of %2</source>
         <translation>У мережі: %1 з %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="751"/>
+        <location filename="../src/ui/MainWindow.cpp" line="757"/>
         <source>Missed calls: %1</source>
         <translation>Пропущених: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="788"/>
+        <location filename="../src/ui/MainWindow.cpp" line="794"/>
         <source>kk-sip keeps running in the tray and takes calls. To exit, use Quit in the tray icon&apos;s menu.</source>
         <translation>kk-sip працює далі в треї та приймає дзвінки. Щоб вийти, виберіть «Вихід» у меню значка в треї.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="805"/>
+        <location filename="../src/ui/MainWindow.cpp" line="811"/>
         <source>There are active calls. Hang up and quit?</source>
         <translation>Є активні дзвінки. Завершити їх і вийти?</translation>
     </message>

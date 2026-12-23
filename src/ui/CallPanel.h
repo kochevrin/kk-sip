@@ -9,6 +9,7 @@
 class QLabel;
 class QLineEdit;
 class QPushButton;
+class QSlider;
 class QTimer;
 class QVBoxLayout;
 
@@ -37,9 +38,15 @@ private:
         QPushButton *mute = nullptr;
         QPushButton *hold = nullptr;
         QPushButton *transfer = nullptr;
+        QPushButton *volume = nullptr;
         QPushButton *hangup = nullptr;
         QWidget *transferBox = nullptr;   // inline "transfer to" field, shown on request
         QLineEdit *transferEdit = nullptr;
+        QWidget *volumeBox = nullptr;
+        QSlider *micVolume = nullptr;
+        QSlider *speakerVolume = nullptr;
+        QLabel *micVolumeValue = nullptr;
+        QLabel *speakerVolumeValue = nullptr;
         QString number;                   // what "Copy number" puts on the clipboard
         CallView::State shownState = CallView::Ended;
         int muteIcon = -1;                // muted state the mute icon shows, -1 = repaint

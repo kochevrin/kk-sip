@@ -23,6 +23,7 @@
         <file>icons/pause.svg</file>
         <file>icons/plus.svg</file>
         <file>icons/transfer.svg</file>
+        <file>icons/volume.svg</file>
         <file>icons/wide-view.svg</file>
     </qresource>
 </RCC>

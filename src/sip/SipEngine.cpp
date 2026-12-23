@@ -134,6 +134,8 @@ public:
     CallView view;
     bool mediaActive = false;
     bool hungUpLocally = false; // we ended it (button, transfer), not the far end
+    int inputVolume = 100;
+    int outputVolume = 100;
 
 private:
     SipEngine *m_engine;
@@ -710,6 +712,10 @@ void SipEngine::connectCallAudio(KkCall *call)
         try {
             pj::AudioMedia am = call->getAudioMedia(int(i));
             pj::AudDevManager &mgr = m_ep->audDevManager();
+            // Software gain of this call. Rx is bridge→remote (our microphone);
+            // Tx is remote→bridge (our speaker).
+            am.adjustRxLevel(float(call->inputVolume) / 100.0f);
+            am.adjustTxLevel(float(call->outputVolume) / 100.0f);
             am.startTransmit(mgr.getPlaybackDevMedia());
             if (call->view.muted)
                 mgr.getCaptureDevMedia().stopTransmit(am);
@@ -1056,6 +1062,38 @@ void SipEngine::applyAudioDevices(const QString &captureKey, const QString &play
     } catch (const pj::Error &e) {
         qWarning() << "audio devices:" << fromStd(e.info());
     }
+}
+
+int SipEngine::inputVolume(int callId) const
+{
+    const KkCall *call = findCall(callId);
+    return call ? call->inputVolume : -1;
+}
+
+int SipEngine::outputVolume(int callId) const
+{
+    const KkCall *call = findCall(callId);
+    return call ? call->outputVolume : -1;
+}
+
+bool SipEngine::setInputVolume(int callId, int volume)
+{
+    KkCall *call = findCall(callId);
+    if (!call || volume < 0 || volume > 100)
+        return false;
+    call->inputVolume = volume;
+    connectCallAudio(call);
+    return true;
+}
+
+bool SipEngine::setOutputVolume(int callId, int volume)
+{
+    KkCall *call = findCall(callId);
+    if (!call || volume < 0 || volume > 100)
+        return false;
+    call->outputVolume = volume;
+    connectCallAudio(call);
+    return true;
 }
 
 QList<CodecEntry> SipEngine::codecs() const
